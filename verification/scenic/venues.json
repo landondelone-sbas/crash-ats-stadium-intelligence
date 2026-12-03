@@ -1,0 +1,152 @@
+[
+  {
+    "venue": "sea",
+    "game": "2026_16_LA_SEA",
+    "rendered": true
+  },
+  {
+    "venue": "car",
+    "game": "2026_18_ATL_CAR",
+    "rendered": true
+  },
+  {
+    "venue": "cin",
+    "game": "2026_18_CLE_CIN",
+    "rendered": true
+  },
+  {
+    "venue": "det",
+    "game": "2026_16_NYG_DET",
+    "rendered": true
+  },
+  {
+    "venue": "hou",
+    "game": "2026_18_TEN_HOU",
+    "rendered": true
+  },
+  {
+    "venue": "ind",
+    "game": "2026_18_JAX_IND",
+    "rendered": true
+  },
+  {
+    "venue": "jax",
+    "game": "2026_17_WAS_JAX",
+    "rendered": true
+  },
+  {
+    "venue": "pit",
+    "game": "2026_16_CAR_PIT",
+    "rendered": true
+  },
+  {
+    "venue": "ten",
+    "game": "2026_17_PIT_TEN",
+    "rendered": true
+  },
+  {
+    "venue": "inglewood",
+    "game": "2026_18_SEA_LA",
+    "rendered": true
+  },
+  {
+    "venue": "lv",
+    "game": "2026_16_TEN_LV",
+    "rendered": true
+  },
+  {
+    "venue": "min",
+    "game": "2026_18_CHI_MIN",
+    "rendered": true
+  },
+  {
+    "venue": "phi",
+    "game": "2026_16_HOU_PHI",
+    "rendered": true
+  },
+  {
+    "venue": "meadowlands",
+    "game": "2026_18_PHI_NYG",
+    "rendered": true
+  },
+  {
+    "venue": "kc",
+    "game": "2026_18_LV_KC",
+    "rendered": true
+  },
+  {
+    "venue": "orchard-park-2026",
+    "game": "2026_18_NYJ_BUF",
+    "rendered": true
+  },
+  {
+    "venue": "atl",
+    "game": "2026_17_NO_ATL",
+    "rendered": true
+  },
+  {
+    "venue": "bal",
+    "game": "2026_18_PIT_BAL",
+    "rendered": true
+  },
+  {
+    "venue": "chi",
+    "game": "2026_17_DET_CHI",
+    "rendered": true
+  },
+  {
+    "venue": "ne",
+    "game": "2026_18_MIA_NE",
+    "rendered": true
+  },
+  {
+    "venue": "tb",
+    "game": "2026_17_LA_TB",
+    "rendered": true
+  },
+  {
+    "venue": "den",
+    "game": "2026_18_LAC_DEN",
+    "rendered": true
+  },
+  {
+    "venue": "ari",
+    "game": "2026_18_SF_ARI",
+    "rendered": true
+  },
+  {
+    "venue": "dal",
+    "game": "2026_17_NYG_DAL",
+    "rendered": true
+  },
+  {
+    "venue": "sf",
+    "game": "2026_17_PHI_SF",
+    "rendered": true
+  },
+  {
+    "venue": "gb",
+    "game": "2026_18_DET_GB",
+    "rendered": true
+  },
+  {
+    "venue": "cle",
+    "game": "2026_17_IND_CLE",
+    "rendered": true
+  },
+  {
+    "venue": "mia",
+    "game": "2026_17_BUF_MIA",
+    "rendered": true
+  },
+  {
+    "venue": "was",
+    "game": "2026_18_DAL_WAS",
+    "rendered": true
+  },
+  {
+    "venue": "no",
+    "game": "2026_18_TB_NO",
+    "rendered": true
+  }
+]

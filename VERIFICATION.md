@@ -1,0 +1,38 @@
+# Phase 1 verification · December 3, 2026
+
+## Evidence collected before implementation
+
+The referenced chat described the work as unconfirmed. The Documents workspace was empty. The requested Desktop directory, `C:\Users\lando\OneDrive\Desktop\Codex Folder\Crash ATS location App`, contained the following work.
+
+| Checked item | Result |
+| --- | --- |
+| gods-eye-view | Clean `git --no-optional-locks status --porcelain`. Remote origin is https://github.com/bilawalsidhu/gods-eye-view.git. HEAD matches the audit at `07bde4863e135327f58462d79e8ee6bd7692fd65`. Live remote HEAD was `f89b82b36a77a92233a3a0262a60471381804417`. Kept the reviewed revision. |
+| Godseye-source-and-rights-review.md | SHA-256 `ED3845E98D82C8231430151756EF65118B230232D52602829DC658A97E290012`. Inspected extraction and rights decisions, viewer source, camera constraints, distance implementation and license. |
+| Crash-ATS-Stadium-Intelligence-and-Simulation-Lab-PRD.md | SHA-256 `632ED0DB7F4244F6FA6B89104F074EB23CFD83032FBE9DFDB1562C64217EEC2B`. Sections 4, 7 and 9 cover timed records, venue selection, travel, weather and acceptance. This build targets the requested stadium MVP. |
+| Upstream verification | Separate dependency/build directory and 13 batch logs present. Prior audit reports 19,199 passes, 11 failures, 27 skips. These are historical upstream counts. |
+| crash-ats-app | Separate unversioned prototype with fictional teams, two venues, offline fixture tests and dist. Preserved in place. |
+
+## Implementation boundary
+
+Create an independent local derivative in this directory. Extract the MIT viewer/camera setup and geodesy from the audited revision. Use the bundled Cesium globe with local imagery. Load only stadiums and the selected game's route. Restrict live data requests to kickoff forecasts. Record public schedule snapshot provenance and distinguish scheduled kickoffs from pending dates. Keep the desktop artifacts intact.
+
+## Executed checks
+
+| Command | Result |
+| --- | --- |
+| python scripts/import_schedule.py | Exit 0. Imported 272 games at the pinned revision, including 24 with pending dates. |
+| npm test | Exit 0. 10 passed, 0 failed, skipped or cancelled. |
+| npm run build | Exit 0. Produced dist/index.html with Cesium 1.138.0 and 272 games. |
+| npm start | Local server responded HTTP 200 at http://127.0.0.1:4178/. |
+| node tests/browser.mjs | Exit 0 on the final build. Chrome with SwiftShader rendered different route and stadium frames, entered stadium orbit and whole-globe view, and passed replay, interrupted flight, international venue, presentation, Escape, no-game, pending kickoff, reduced-motion and mobile-width checks. Only external HTTPS host observed was api.weather.gov. |
+| node --test in the Desktop fixture prototype | Exit 0. 4 passed. The build test generated files in a temporary directory. |
+| git --no-optional-locks status --porcelain in gods-eye-view | Exit 0, empty output after implementation. |
+
+The browser retrieved a real NWS period for Chiefs at Rams on Dec 3. At verification it displayed 66°F, 15% precipitation, WNW 5 mph, valid from 5:00 PM PST for the 5:15 PM kickoff. This is an outdoor forecast snapshot. An intermediate browser run caught a variable shadowing the field-line drawing function. The final run followed its correction and a fresh production build.
+
+Test scope is one desktop Chrome software WebGL renderer and an emulated mobile viewport. Device GPU performance, exact venue geometry, future schedule changes and commercial release rights remain unverified.
+
+## Scenic arrival rollout and glass styling
+All 30 domestic home venues now have 4 km surroundings and 2048-pixel stadium close-ups. The production matchup flow follows team travel with a neighborhood approach, a stadium descent and an automatic orbit. Reduced-motion users receive the close-up directly. Cancellation is checked during imagery loading and every animation stage. Buffalo retains its construction-date disclosure and illustrative bowl. International venues retain the existing schematic.
+All 30 domestic venues rendered successfully through the normal week/game selectors, with their team marks loaded. The production build and 15 unit tests passed. The expanded end-to-end test passed, including saved simulation results, market settlement totals, presentation view and interruption.
+The liquid-glass styling uses translucent blue gradients, backdrop blur, rounded borders and cyan/gold accents. The globe, team marks and camera sequence remain functional elements.

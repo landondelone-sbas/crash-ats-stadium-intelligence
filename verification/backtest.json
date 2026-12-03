@@ -1,0 +1,83 @@
+{
+  "source": "nflverse/nfldata@807a5c56ef0e8b3cac6d2dbff92c678165ecac81",
+  "archiveHash": "2b931bf046c39e09716128dc4da75086fe154d490456d7f98ca1f374c2877f29",
+  "modelHash": "7a92c9929023c3e7c8a6b89d5433949d5c353306c6458ed32709c3e4ba7cc100",
+  "testMembershipHash": "f86f99972e5b54858b82fea1bbc2ef2b34bbbb1fdb9ca3d5f940b6fda0f82a2c",
+  "finals": 1359,
+  "excluded": {
+    "home-field": 490,
+    "neutral": 26
+  },
+  "development": {
+    "eligible": 508,
+    "model": 0.49197957924650826,
+    "league": 0.49808139010433056,
+    "elo": 0.4800926496293302,
+    "modelMarginMAE": 10.4490473375011,
+    "leagueMarginMAE": 10.735636957165426,
+    "eloMarginMAE": 10.420708678166523,
+    "homeWinECE": 0.04939834662454054
+  },
+  "evaluation": {
+    "eligible": 335,
+    "model": 0.46140061654018677,
+    "league": 0.5075752534214504,
+    "elo": 0.46494882305137814,
+    "modelMarginMAE": 10.527368834138269,
+    "leagueMarginMAE": 11.39411671748493,
+    "eloMarginMAE": 10.657485416119462,
+    "homeWinECE": 0.08091700931467795
+  },
+  "seasons": {
+    "2021": {
+      "eligible": 177,
+      "model": 0.4864632459548792,
+      "league": 0.5061238988679136,
+      "elo": 0.4943712732395229,
+      "modelMarginMAE": 11.634673302602817,
+      "leagueMarginMAE": 12.265031153068533,
+      "eloMarginMAE": 11.931441145209124,
+      "homeWinECE": 0.12425566181310956
+    },
+    "2022": {
+      "eligible": 160,
+      "model": 0.4890701845321964,
+      "league": 0.49397918050536205,
+      "elo": 0.4642332524707049,
+      "modelMarginMAE": 9.209514623401786,
+      "leagueMarginMAE": 9.381581285937584,
+      "eloMarginMAE": 8.96011713216169,
+      "homeWinECE": 0.10200002813945791
+    },
+    "2023": {
+      "eligible": 171,
+      "model": 0.5004117087605915,
+      "league": 0.4935950128217623,
+      "elo": 0.48015222370170363,
+      "modelMarginMAE": 10.381617152898093,
+      "leagueMarginMAE": 10.419532481853146,
+      "eloMarginMAE": 10.223603419068466,
+      "homeWinECE": 0.09554358858444972
+    },
+    "2024": {
+      "eligible": 169,
+      "model": 0.45262523149675493,
+      "league": 0.5030031101348393,
+      "elo": 0.45474250178898173,
+      "modelMarginMAE": 10.327750983245327,
+      "leagueMarginMAE": 11.268754065208356,
+      "eloMarginMAE": 10.57105773067158,
+      "homeWinECE": 0.12923931407141723
+    },
+    "2025": {
+      "eligible": 166,
+      "model": 0.47033459287958473,
+      "league": 0.5122300258036048,
+      "elo": 0.4753395959028549,
+      "modelMarginMAE": 10.730594236553378,
+      "leagueMarginMAE": 11.521744959862891,
+      "eloMarginMAE": 10.74547504768989,
+      "homeWinECE": 0.12090673290184313
+    }
+  }
+}
