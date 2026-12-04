@@ -29,6 +29,7 @@ try{
   await page.select('#week','14');
   assert.equal(await page.$eval('#saved-content',el=>el.textContent),saved);
   await page.reload();
+  await page.waitForFunction(()=>document.querySelector('#saved-list')?.options.length>1);
   await page.select('#saved-list',await page.$eval('#saved-list',el=>el.options[1].value));
   assert.equal(await page.$eval('#saved-content',el=>el.textContent),saved);
   assert.deepEqual(errors,[]);

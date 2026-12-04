@@ -48,6 +48,7 @@ The ESPN refresh mapped all 272 fixtures to internal venue IDs and recorded the 
 | `npm test` | Exit 0; 19 tests. |
 | `npm run build` | Exit 0; Cesium 1.138.0 and 272 games. |
 | `node tests/m1-browser.mjs` | Exit 0; 30 accessible domestic pins, search, no-game date, status, records, saved briefing reload and 2D fallback. |
+| `APP_URL=https://landondelone-sbas.github.io/crash-ats-stadium-intelligence/ node tests/m1-browser.mjs` | Exit 0 after Pages deployment; same live checks. |
 | `node tests/browser.mjs` | Exit 0; full globe flight, camera, simulation and schedule path. |
 | `node tests/odds-browser.mjs` | Exit 0; source spreads/totals and Lab defaults. |
 | `node tests/mobile-browser.mjs` | Exit 0; emulated mobile WebGL/touch and unavailable-WebGL fallback. |
