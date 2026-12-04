@@ -133,7 +133,12 @@ function selectGame() {
     set('elevation',Number.isFinite(venue.elevationM)?Math.round(venue.elevationM*3.28084).toLocaleString()+' ft':'Not sourced');
     set('venue-source','Venue registry reviewed Dec 3, 2026 · provider venue checked '+(update?.checked?localTime(update.checked,'America/New_York'):'unavailable'));
     const showLeg=(side,leg)=>{
-      set(side==='away'?'route':'home-route',leg.origin.name+' → '+venue.name+' · '+leg.originKind);
+      set(side==='away'?'route':'home-route',leg.origin.name+' → '+venue.name+' · home-base estimate');
+      set(side+'-previous',leg.previousVenue?
+        'Last game: '+leg.previousVenue.name+' · '+integers.format(leg.previousGameDistanceKm/1.609344)+' mi straight line to this venue'+
+        (leg.previousGameShiftHours===null?'':' · '+(leg.previousGameShiftHours>0?'+':'')+leg.previousGameShiftHours+' hr shift')+
+        ' (context only)':
+        'Last completed game venue unavailable');
       set(side+'-rest',leg.restLabel);
       set(side==='away'?'miles':'home-miles',integers.format(leg.distanceKm/1.609344));
       set(side==='away'?'shift':'home-shift',leg.shiftHours===null?'—':(leg.shiftHours>0?'+':'')+leg.shiftHours);

@@ -20,18 +20,23 @@ export function offsetMinutes(zone, instant) {
   return (sign === '-' ? -1 : 1) * (60 * Number(h) + Number(m));
 }
 
-export function previousGameLeg(team,target,games,destination) {
+export function teamTravelLeg(team,target,games,destination) {
   const date=target.date ?? '2027-01-01';
   const prior=games.filter(g=>g.id!==target.id && Array.isArray(g.final) &&
     (g.home===team || g.away===team) && g.kickoff &&
     (target.kickoff ? Date.parse(g.kickoff)<Date.parse(target.kickoff) : g.date<date))
     .sort((a,b)=>Date.parse(b.kickoff)-Date.parse(a.kickoff))[0];
   const previousVenue=prior && gameVenue(prior);
-  const origin=previousVenue || homeOn(team,date);
+  const origin=homeOn(team,date);
+  if (!origin) throw new Error('Missing home base for ' + team + ' on ' + date);
   const restDays=prior && target.kickoff ? (Date.parse(target.kickoff)-Date.parse(prior.kickoff))/86400000 : null;
   const distanceKm=greatCircleKm(origin,destination);
   const shiftHours=target.kickoff ? (offsetMinutes(destination.zone,target.kickoff)-offsetMinutes(origin.zone,target.kickoff))/60 : null;
-  return {team,origin,originKind:previousVenue?'previous game':'home base fallback',priorGameId:previousVenue?prior.id:null,
+  return {team,origin,originKind:'home base',priorGameId:previousVenue?prior.id:null,
+    previousVenue:previousVenue||null,
+    previousGameDistanceKm:previousVenue?greatCircleKm(previousVenue,destination):null,
+    previousGameShiftHours:previousVenue&&target.kickoff?
+      (offsetMinutes(destination.zone,target.kickoff)-offsetMinutes(previousVenue.zone,target.kickoff))/60:null,
     distanceKm,shiftHours,restDays,
     restLabel:restDays===null?'Previous-game end unavailable; rest not calculated':
       restDays.toFixed(1)+' days between kickoffs; game end unavailable'};
@@ -39,7 +44,7 @@ export function previousGameLeg(team,target,games,destination) {
 export function briefing(game,games=[]) {
   const venue = gameVenue(game);
   if (!venue) throw new Error('Missing venue for ' + game.id);
-  const travel={away:previousGameLeg(game.away,game,games,venue),home:previousGameLeg(game.home,game,games,venue)};
+  const travel={away:teamTravelLeg(game.away,game,games,venue),home:teamTravelLeg(game.home,game,games,venue)};
   const origin=travel.away.origin,km=travel.away.distanceKm,shift=travel.away.shiftHours;
   return {game, origin, venue, km, miles:km / 1.609344, shift,travel};
 }

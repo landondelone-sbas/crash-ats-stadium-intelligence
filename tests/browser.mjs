@@ -39,6 +39,8 @@ try {
   await shot('stadium');
   await page.select('#week','14');
   await page.select('#game','2026_14_MIN_NE');
+  assert.match(await text('#route'),/^U\.S\. Bank Stadium → Gillette Stadium · home-base estimate$/);
+  assert.match(await text('#away-previous'),/^Last game: .*\(context only\)$/);
   const listed=await page.evaluate(async()=>((await (await fetch('./data/schedule-update.json',{cache:'no-store'})).json()).games['2026_14_MIN_NE'].odds));
   assert.ok(listed);
   assert.equal(await text('#market-spread'),(listed.homeSpread>0?'+':'')+listed.homeSpread);

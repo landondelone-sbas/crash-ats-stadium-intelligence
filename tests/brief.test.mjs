@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {teams,tenancies,venues} from '../data/league.js';
-import {briefing,homeOn,offsetMinutes,localTime,roofContext,previousGameLeg,gameVenue} from '../src/brief.js';
+import {briefing,homeOn,offsetMinutes,localTime,roofContext,teamTravelLeg,gameVenue} from '../src/brief.js';
 import {greatCircleKm,destinationPoint,initialBearingDeg,wrapLon} from '../src/upstream/geoDistance.js';
 
 const games=JSON.parse(await readFile(new URL('../data/games.json',import.meta.url)));
@@ -61,7 +61,7 @@ test('roof exposure distinguishes covered open sides, enclosed and retractable',
   assert.match(roofContext('Fixed dome'),/Enclosed/);
   assert.match(roofContext('Retractable'),/unconfirmed/);
 });
-test('both teams travel from their previous completed venue with kickoff-based rest',()=>{
+test('primary travel starts at each home base while last-game venues remain context',()=>{
   const target={id:'target',date:'2026-12-13',kickoff:'2026-12-13T18:00:00Z',home:'NE',away:'MIN'};
   const earlier=[
     {id:'min-prior',date:'2026-12-06',kickoff:'2026-12-06T18:00:00Z',home:'CHI',away:'MIN',final:[24,17]},
@@ -69,13 +69,18 @@ test('both teams travel from their previous completed venue with kickoff-based r
     {id:'future',date:'2026-12-14',kickoff:'2026-12-14T01:20:00Z',home:'MIN',away:'NE',final:[10,3]}
   ];
   const b=briefing(target,earlier);
-  assert.equal(b.travel.away.origin.id,'chi');
-  assert.equal(b.travel.away.originKind,'previous game');
+  assert.equal(b.travel.away.origin.id,'min');
+  assert.equal(b.travel.away.originKind,'home base');
+  assert.equal(b.travel.away.previousVenue.id,'chi');
+  assert.ok(b.travel.away.previousGameDistanceKm>0);
+  assert.equal(b.travel.away.previousGameShiftHours,1);
   assert.equal(b.travel.away.priorGameId,'min-prior');
   assert.equal(b.travel.home.origin.id,'ne');
-  assert.equal(b.travel.home.originKind,'previous game');
-  assert.equal(b.origin.id,'chi');
+  assert.equal(b.travel.home.originKind,'home base');
+  assert.equal(b.travel.home.previousVenue.id,'ne');
+  assert.equal(b.origin.id,'min');
+  assert.equal(b.km,b.travel.away.distanceKm);
   assert.equal(b.travel.away.restLabel,'7.0 days between kickoffs; game end unavailable');
   assert.equal(gameVenue({...target,venueId:'inglewood'}).id,'inglewood');
-  assert.equal(previousGameLeg('MIN',target,[],homeOn('NE',target.date)).originKind,'home base fallback');
+  assert.equal(teamTravelLeg('MIN',target,[],homeOn('NE',target.date)).previousVenue,null);
 });

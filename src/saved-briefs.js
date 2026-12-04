@@ -4,7 +4,7 @@ const read=()=>{try{return JSON.parse(localStorage.getItem(key))||[];}catch{retu
 
 export function mountSavedBriefs(getGame){
   const fields=['game-status','kickoff','viewer-time','venue','place','roof','roof-state','surface','elevation','venue-source',
-    'away-travel-team','miles','shift','route','away-rest','home-travel-team','home-miles','home-shift','home-route','home-rest',
+    'away-travel-team','miles','shift','route','away-previous','away-rest','home-travel-team','home-miles','home-shift','home-route','home-previous','home-rest',
     'records','market-spread','market-total','market-source','weather','weather-meta','exposure'];
   function refresh(){
     const list=$('saved-list');
