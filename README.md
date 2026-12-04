@@ -3,6 +3,8 @@
 Run `npm ci`, `npm run build` and `npm start` here. Open http://127.0.0.1:4178 in a WebGL 2 browser. The local server uses Python 3. Node 24.18 and Chrome were used for verification. No API keys required.
      
 Select a week to browse every matchup, including pending games. A date filters by the NFL’s Eastern calendar. Kickoff is displayed in venue time. Choose Globe for a whole-Earth view, Route to frame the travel estimate, Replay flight for the full approach, or Orbit stadium for an 18-second camera move. Drag to interrupt the flight. Presentation view removes schedule controls. Escape restores them.
+
+Each matchup now includes any ESPN-listed home spread and game total, the listed provider, and the schedule snapshot check time. Missing lines display as unavailable. The Simulation Lab starts its scenario fields at the listed lines when present; they remain editable. The local preview refreshes ESPN data every six hours, and GitHub Pages rebuilds on a six-hour schedule. These are source snapshots, not live odds at the moment of viewing.
      
 ## Files
      

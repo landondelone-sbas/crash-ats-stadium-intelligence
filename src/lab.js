@@ -31,14 +31,15 @@ function render() {
     output.append(row);
   }
 }
-export function selectLab(games,game,checked) {
+export function selectLab(games,game,checked,market) {
   active=game;result=null;
   el('lab').hidden=!game;
   if(!game)return;
   pool=preparePool(games,game,checked);
   el('lab-status').textContent=pool.reason || pool.rows.length+' comparable finals · effective sample '+pool.effective.toFixed(1)+' games.';
   el('lab-run').disabled=Boolean(pool.reason);
-  el('lab-spread').value='';el('lab-total').value='';
+  el('lab-spread').value=Number.isFinite(market?.homeSpread)?market.homeSpread:'';
+  el('lab-total').value=Number.isFinite(market?.total)?market.total:'';
   try {
     const saved=JSON.parse(localStorage.getItem(key(game.id)));
     if(saved?.home===game.home && saved.away===game.away && Array.isArray(saved.hist)){

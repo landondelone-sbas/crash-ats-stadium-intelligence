@@ -1,5 +1,5 @@
 """Refresh kickoff decisions and completed scores as one validated, atomic snapshot."""
-import json, os, tempfile
+import json, math, os, re, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -8,6 +8,33 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ET = ZoneInfo('America/New_York')
 aliases = {'LAR':'LA','WSH':'WAS'}
+
+def extract_odds(competition):
+    """Keep only sourced, close home spread and total; never infer a sign from 'details'."""
+    for market in competition.get('odds') or []:
+        if not isinstance(market,dict): continue
+        spread=market.get('pointSpread') or {}
+        home=spread.get('home') or {}
+        close=home.get('close') or {}
+        line=close.get('line')
+        home_spread=None
+        if isinstance(line,str):
+            line=line.strip().upper()
+            if line in ('PK','PICK','EVEN'):
+                home_spread=0.0
+            elif re.fullmatch(r'[+-]?\d+(?:\.5)?',line):
+                home_spread=float(line)
+                if abs(home_spread)>50: home_spread=None
+        total=market.get('overUnder')
+        if isinstance(total,bool) or not isinstance(total,(int,float)) or not math.isfinite(total) or not 0<total<150:
+            total=None
+        if home_spread is None and total is None:
+            continue
+        provider=market.get('provider') or {}
+        if not isinstance(provider,dict): provider={}
+        name=provider.get('displayName') or provider.get('name') or 'ESPN-listed market'
+        return {'homeSpread':home_spread,'total':total,'provider':name}
+    return None
 def fetch_week(week):
     url=f'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week={week}'
     with urlopen(url,timeout=25) as res: events=json.load(res)['events']
@@ -25,7 +52,8 @@ def fetch_week(week):
         kickoff=datetime.fromisoformat(c['date'].replace('Z','+00:00')) if verified else None
         rows[key]=dict(kickoff=kickoff.isoformat().replace('+00:00','Z') if kickoff else None,
                        date=kickoff.astimezone(ET).date().isoformat() if kickoff else None,
-                       final=[int(teams[s]['score']) for s in ('away','home')] if status['completed'] and status['name']=='STATUS_FINAL' else None)
+                       final=[int(teams[s]['score']) for s in ('away','home')] if status['completed'] and status['name']=='STATUS_FINAL' else None,
+                       odds=extract_odds(c))
     return rows
 def main():
     base=json.loads((ROOT/'data/games.json').read_text())

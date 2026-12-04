@@ -68,7 +68,7 @@ async function updateWeather() {
 function selectGame() {
   const game=gamesById.get($('game').value);
   selected=game ? briefing(game) : undefined;
-  selectLab(games,game,update?.checked);
+  selectLab(games,game,update?.checked,game?.odds);
   $('details').hidden=!selected;
   $('orbit').disabled=$('replay').disabled=$('overview').disabled=!selected || !globe;
   $('marks').hidden=!selected;
@@ -84,6 +84,13 @@ function selectGame() {
       const r=priorRecord(games,id,game,update.checked);
       return id+'  '+r.w+'–'+r.l+'–'+r.t+'  ·  '+r.points+' PF / '+r.allowed+' PA';
     }).join('\n'):'Pregame comparison unavailable');
+    const market=game.odds;
+    const spread=market?.homeSpread;
+    const total=market?.total;
+    set('market-spread',Number.isFinite(spread)?(spread>0?'+':'')+spread:'—');
+    set('market-total',Number.isFinite(total)?String(total):'—');
+    set('market-source',market?(market.provider+' via ESPN · snapshot checked '+localTime(update?.checked,'America/New_York')+(game.final?' · archived listing':' · lines may move')):
+      'No spread or total listed in the latest schedule snapshot.');
     const {venue, origin, miles, shift}=selected;
     set('week-label','NFL 2026  /  Week '+game.week+(game.site?'  /  International':''));
     set('title',teams[game.away].split(' ').at(-1)+' at '+teams[game.home].split(' ').at(-1));
