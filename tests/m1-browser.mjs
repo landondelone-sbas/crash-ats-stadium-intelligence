@@ -45,6 +45,7 @@ try{
   assert.equal(await fallback.$eval('#map2d-pins button',el=>el.tagName),'BUTTON');
   assert.equal(await fallback.$eval('#map-view',el=>el.getAttribute('aria-pressed')),'true');
   assert.ok(await fallback.$eval('#map2d',el=>el.getBoundingClientRect().width>300));
+  assert.ok(await fallback.evaluate(()=>document.querySelector('#arrival-card').getBoundingClientRect().bottom+4<=document.querySelector('.map-tools').getBoundingClientRect().top));
   assert.deepEqual(fallbackErrors,[]);
   console.log('PASS accessible map when the 3D engine cannot load.');
 }finally{await browser.close();}

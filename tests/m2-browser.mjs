@@ -8,10 +8,11 @@ try{
   await page.goto(base);
   await page.waitForSelector('#lab-mode');
   await page.select('#week','14');await page.select('#game','2026_14_MIN_NE');
-  await page.waitForSelector('#lab-run:not(:disabled)');
-  await page.click('#lab summary');
+  if(!await page.$eval('#lab',e=>e.open))await page.click('#lab summary');
+  await page.waitForSelector('#lab-run:not(:disabled)',{visible:true});
+  await page.$eval('#lab-run',e=>e.scrollIntoView({block:'center'}));
   await page.$eval('#lab-n',e=>e.value='100');
-  await page.click('#lab-run');
+  await page.$eval('#lab-run',e=>e.click());
   await page.waitForFunction(()=>document.querySelector('#lab-run-meta').textContent.includes('100 trials'));
   const run100=await page.evaluate(()=>{
     const id=JSON.parse(localStorage.getItem('crash-ats/lab/run-v2/index'))[0];
@@ -19,16 +20,16 @@ try{
   });
   assert.equal(run100.hist.reduce((s,r)=>s+r[2],0),100);
   assert.equal(run100.inputHash.length,64);assert.equal(run100.outputHash.length,64);
-  await page.click('#lab-run');
+  await page.$eval('#lab-run',e=>e.click());
   await page.waitForFunction(()=>document.querySelector('#lab-status').textContent.includes('Reused identical completed run'));
   assert.equal(await page.$eval('#lab-saved',e=>e.value),run100.id);
-  await page.click('#lab-replay');
+  await page.$eval('#lab-replay',e=>e.click());
   await page.waitForFunction(()=>document.querySelector('#lab-status').textContent.includes('Replay verified'));
   await page.waitForSelector('.lab-row');
   await page.$eval('#lab-spread',e=>{e.value='-3';e.dispatchEvent(new Event('input',{bubbles:true}));});
   assert.match(await page.$eval('#lab-output',e=>e.textContent),/Home covers/);
   assert.equal(await page.$eval('#lab-run-meta',(e,hash)=>e.textContent.includes(hash),run100.outputHash),true);
-  await page.$eval('#lab-n',e=>e.value='500');await page.click('#lab-run');
+  await page.$eval('#lab-n',e=>e.value='500');await page.$eval('#lab-run',e=>e.click());
   await page.waitForFunction(()=>document.querySelector('#lab-run-meta').textContent.includes('500 trials'));
   const run500=await page.evaluate(()=>{
     const id=JSON.parse(localStorage.getItem('crash-ats/lab/run-v2/index'))[0];
@@ -49,12 +50,12 @@ try{
   await page.$eval('#lab-n',e=>e.value='1');
   await page.$eval('#lab-spread',e=>e.value='');
   await page.$eval('#lab-total',e=>e.value='');
-  await page.click('#lab-run');
+  await page.$eval('#lab-run',e=>e.click());
   await page.waitForFunction(()=>document.querySelector('#lab-run-meta').textContent.includes('1 trials'));
   assert.match(await page.$eval('#lab-output',e=>e.textContent),/one trial gives broad uncertainty/);
   assert.doesNotMatch(await page.$eval('#lab-output',e=>e.textContent),/Home covers/);
   await page.$eval('#lab-n',e=>e.value='100000');
-  await page.click('#lab-run');
+  await page.$eval('#lab-run',e=>e.click());
   await page.waitForFunction(()=>document.querySelector('#lab-run-meta').textContent.includes('100,000 trials'),{timeout:30000});
   const large=await page.evaluate(()=>{
     const id=JSON.parse(localStorage.getItem('crash-ats/lab/run-v2/index'))[0];
@@ -66,7 +67,7 @@ try{
   await page.click('#lab summary');
   await page.select('#lab-saved',large.id);
   assert.match(await page.$eval('#lab-run-meta',e=>e.textContent),/100,000 trials/);
-  await page.click('#lab-replay');
+  await page.$eval('#lab-replay',e=>e.click());
   await page.waitForFunction(()=>document.querySelector('#lab-status').textContent.includes('Replay verified'));
   await page.setViewport({width:360,height:800,deviceScaleFactor:2,isMobile:true,hasTouch:true});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

@@ -17,10 +17,11 @@ try {
   assert.equal(attributes.antialias,false);
   assert.equal(await page.$eval('#map-error',e=>e.hidden),true);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await page.touchscreen.touchStart(170,500);
-  await page.touchscreen.touchMove(195,515);
+  const touch=await page.$eval('#globe',e=>{const r=e.getBoundingClientRect();return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+Math.min(120,r.height/3))};});
+  await page.touchscreen.touchStart(touch.x,touch.y);
+  await page.touchscreen.touchMove(touch.x+25,touch.y+15);
   await page.touchscreen.touchEnd();
-  assert.equal(await page.$eval('#shot',e=>e.textContent),'Free camera');
+  await page.waitForFunction(()=>document.querySelector('#shot').textContent==='Free camera');
   assert.deepEqual(errors,[]);
   console.log('PASS mobile-sized WebGL context, visible globe, touch camera control and layout.');
 } finally {await browser.close();}

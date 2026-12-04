@@ -45,7 +45,7 @@ export async function mountGlobe(container, credits, status, onFail) {
   function setStatus(name) {
     status.textContent = name;
     const phase=/globe|league/i.test(name)?'globe':/travel|route/i.test(name)?'route':/stadium|neighborhood|aerial|schematic/i.test(name)?'stadium':'';
-    container.parentElement.dataset.flightPhase=phase;
+    container.closest('.map-panel').dataset.flightPhase=phase;
   }
   function freeCamera() { if (controller && !controller.signal.aborted) {stop(); setStatus('Free camera');} }
   let pointerStart;
