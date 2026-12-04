@@ -37,14 +37,28 @@ export async function mountGlobe(container, credits, status, onFail) {
   let markerSites;
   let routePoints;
   function stop() {
+    viewer.scene.screenSpaceCameraController.enableInputs=true;
     controller?.abort();
     camera.cancelFlight();
     camera.lookAtTransform(C.Matrix4.IDENTITY);
   }
   function setStatus(name) { status.textContent = name; }
   function freeCamera() { if (controller && !controller.signal.aborted) {stop(); setStatus('Free camera');} }
-  container.addEventListener('pointerdown', freeCamera);
-  container.addEventListener('wheel', freeCamera, {passive:true});
+  let pointerStart;
+  container.addEventListener('pointerdown', event => {
+    pointerStart={x:event.clientX,y:event.clientY};
+  });
+  container.addEventListener('pointermove', event => {
+    if(pointerStart && event.buttons && Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y)>8) {
+      freeCamera();
+      pointerStart=null;
+    }
+  });
+  container.addEventListener('pointerup',()=>{pointerStart=null;});
+  container.addEventListener('pointercancel',()=>{pointerStart=null;});
+  container.addEventListener('wheel', event=>{
+    if(event.ctrlKey || event.shiftKey) freeCamera();
+  },{passive:true});
   function markers(date) {
     if (date === markerDate) return;
     markerDate = date;
@@ -121,6 +135,7 @@ export async function mountGlobe(container, credits, status, onFail) {
     selection=brief;
     controller=new AbortController();
     const signal=controller.signal;
+    viewer.scene.screenSpaceCameraController.enableInputs=false;
     trip.entities.removeAll();
     if(surroundingsLayer) viewer.imageryLayers.remove(surroundingsLayer,true);
     surroundingsLayer=null;
@@ -129,6 +144,7 @@ export async function mountGlobe(container, credits, status, onFail) {
     routePoints=[];
     markers(brief?.game.date || '2027-01-01');
     if (!brief) {
+      viewer.scene.screenSpaceCameraController.enableInputs=true;
       setStatus('League overview');
       camera.flyTo({destination:C.Cartesian3.fromDegrees(-98,39,7800000),duration:reduced.matches?0:1});
       return;
@@ -198,7 +214,10 @@ export async function mountGlobe(container, credits, status, onFail) {
       setStatus('Stadium approach');
       await fly(new C.BoundingSphere(coord(venue),135),C.Math.toRadians(32),C.Math.toRadians(-49),690,3.3);
     }
-    if (!signal.aborted) setStatus(closeLabel());
+    if (!signal.aborted) {
+      viewer.scene.screenSpaceCameraController.enableInputs=true;
+      setStatus(closeLabel());
+    }
   }
   camera.setView({destination:C.Cartesian3.fromDegrees(-101,35,13600000)});
   return {show,overview,world,orbit};

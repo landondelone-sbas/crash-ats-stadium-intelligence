@@ -24,6 +24,8 @@ try {
   await page.waitForSelector('#replay:not(:disabled)',{timeout:60000});
   await choose('2026-12-03');
   await state('Animating travel');
+  await page.click('#globe');
+  assert.notEqual(await text('#shot'),'Free camera');
   const firstFrame=await page.$eval('#globe canvas',c=>c.toDataURL());
   await shot('travel');
   await state('Stadium aerial');
