@@ -42,7 +42,11 @@ export async function mountGlobe(container, credits, status, onFail) {
     camera.cancelFlight();
     camera.lookAtTransform(C.Matrix4.IDENTITY);
   }
-  function setStatus(name) { status.textContent = name; }
+  function setStatus(name) {
+    status.textContent = name;
+    const phase=/globe|league/i.test(name)?'globe':/travel|route/i.test(name)?'route':/stadium|neighborhood|aerial|schematic/i.test(name)?'stadium':'';
+    container.parentElement.dataset.flightPhase=phase;
+  }
   function freeCamera() { if (controller && !controller.signal.aborted) {stop(); setStatus('Free camera');} }
   let pointerStart;
   container.addEventListener('pointerdown', event => {
@@ -99,7 +103,7 @@ export async function mountGlobe(container, credits, status, onFail) {
     await fly(new C.BoundingSphere(target,135),.55,-.77,690,1.7);
     if (signal.aborted) return;
     if (reduced.matches) { setStatus(closeLabel()); return; }
-    setStatus('Orbiting stadium schematic');
+    setStatus('Orbiting '+(aerialCatalog[selection.venue.id]?'stadium aerial':'stadium schematic'));
     const start=performance.now();
     function frame(now) {
       if (signal.aborted) return;

@@ -70,9 +70,12 @@ function selectGame() {
   $('details').hidden=!selected;
   $('orbit').disabled=$('replay').disabled=$('overview').disabled=!selected || !globe;
   $('marks').hidden=!selected;
+  $('arrival-card').hidden=!selected;
   if (selected) {
     const codes=[game.away,game.home];
     codes.forEach((id,i)=>$(i?'home-mark':'away-mark').src='./data/logos/'+({LA:'lar',WAS:'wsh'}[id] || id.toLowerCase())+'.png');
+    $('arrival-away').src=$('away-mark').src;
+    $('arrival-home').src=$('home-mark').src;
     const catalog=aerialCatalog[selected.venue.id];
     set('capture',catalog?'USDA aerial · '+catalog.layers[0][1]+' · estimated 3D relief'+(selected.venue.id==='orchard-park-2026'?' · construction imagery with illustrative bowl':''):'Illustrative stadium model');
     set('records',update && game.date ? codes.map(id=>{
@@ -84,6 +87,9 @@ function selectGame() {
     set('title',teams[game.away].split(' ').at(-1)+' at '+teams[game.home].split(' ').at(-1));
     set('kickoff',localTime(game.kickoff,venue.zone)+(game.kickoff?' · venue time':''));
     set('venue',venue.name);
+    set('arrival-venue',venue.name);
+    set('arrival-place',venue.city);
+    set('arrival-kicker','WEEK '+game.week+' · '+(game.site?'NEUTRAL SITE':'HOME VENUE'));
     $('sofi-preview').hidden=venue.id!=='inglewood';
     set('place',venue.city);
     set('roof',venue.roof);

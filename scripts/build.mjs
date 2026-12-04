@@ -8,7 +8,8 @@ const pkg = path.join(root, 'node_modules', 'cesium');
 const engine = path.join(pkg, 'Build', 'Cesium');
 
 await mkdir(dist, {recursive: true});
-for (const file of ['index.html', 'sofi.html', 'style.css', 'src', 'data', 'notices']) {
+await mkdir(path.join(dist,'verification'), {recursive:true});
+for (const file of ['index.html', 'sofi.html', 'style.css', 'src', 'data', 'notices', 'verification/backtest.json']) {
   await cp(path.join(root, file), path.join(dist, file), {recursive: true});
 }
 for (const file of ['Cesium.js', 'Assets', 'Widgets', 'Workers', 'ThirdParty']) {

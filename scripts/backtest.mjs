@@ -1,13 +1,13 @@
-import {fileURLToPath} from 'node:url';
-import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {preparePool} from '../src/simulation.js';
 
-// Same-season features and exact pool weights from the running model. No tuning.
-const raw=execFileSync('python',[fileURLToPath(new URL('./backtest_input.py',import.meta.url))],{encoding:'utf8',maxBuffer:8e6});
+// Pinned finals make this audit reproducible without a changing network response.
+// The archive contains revised finals, so it does not establish point-in-time availability.
+const raw=readFileSync(new URL('../data/backtest-finals.json',import.meta.url),'utf8');
 const all=JSON.parse(raw);
 if(new Set(all.map(g=>g.id)).size!==all.length) throw Error('Duplicate game ID');
+if(all.length!==1359) throw Error('Unexpected pinned finals count');
 const observed=[],excluded={};
 function scores(probs,margin,actual) {
   return {brier:probs.reduce((sum,p,i)=>sum+(p-Number(i===1-Math.sign(actual)))**2,0),mae:Math.abs(margin-actual)};
@@ -57,5 +57,43 @@ function summary(rows){
   }
   return {eligible:rows.length,model:mean('model','brier'),league:mean('league','brier'),elo:mean('elo','brier'),modelMarginMAE:mean('model','mae'),leagueMarginMAE:mean('league','mae'),eloMarginMAE:mean('elo','mae'),homeWinECE:ece};
 }
+function calibration(rows){
+  const sorted=[...rows].sort((a,b)=>a.model.home-b.model.home);
+  return Array.from({length:10},(_,i)=>{
+    const bin=sorted.slice(Math.floor(i*rows.length/10),Math.floor((i+1)*rows.length/10));
+    return {games:bin.length,meanPredictedHomeWin:bin.reduce((s,r)=>s+r.model.home,0)/bin.length,
+      observedHomeWin:bin.filter(r=>r.actual>0).length/bin.length};
+  });
+}
+function pairedBootstrap(rows,key,reference,iterations=2000){
+  // Game-level resampling is descriptive; games within a season are dependent.
+  let state=0x43524153;
+  const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+  const differences=rows.map(r=>r[key].brier-r[reference].brier);
+  const draws=[];
+  for(let i=0;i<iterations;i++){
+    let sum=0;
+    for(let j=0;j<differences.length;j++) sum+=differences[Math.floor(random()*differences.length)];
+    draws.push(sum/differences.length);
+  }
+  draws.sort((a,b)=>a-b);
+  return {mean:differences.reduce((a,b)=>a+b,0)/differences.length,
+    percentile95:[draws[Math.floor(.025*iterations)],draws[Math.floor(.975*iterations)]],
+    unit:'Brier points; model minus reference; negative favors model',method:'paired game-level bootstrap, 2000 resamples'};
+}
 const hash=x=>createHash('sha256').update(x).digest('hex');
-console.log(JSON.stringify({source:'nflverse/nfldata@807a5c56ef0e8b3cac6d2dbff92c678165ecac81',archiveHash:hash(raw),modelHash:hash(readFileSync(new URL('../src/simulation.js',import.meta.url))),testMembershipHash:hash(observed.filter(r=>r.season>=2024).map(r=>r.id).join('\n')),finals:all.length,excluded,development:summary(observed.filter(r=>r.season<2024)),evaluation:summary(observed.filter(r=>r.season>=2024)),seasons:Object.fromEntries([2021,2022,2023,2024,2025].map(s=>[s,summary(observed.filter(r=>r.season===s))]))},null,2));
+const evaluationRows=observed.filter(r=>r.season>=2024);
+const evaluation={...summary(evaluationRows),calibration:calibration(evaluationRows),
+  brierDifferenceVsElo:pairedBootstrap(evaluationRows,'model','elo'),
+  brierDifferenceVsLeague:pairedBootstrap(evaluationRows,'model','league'),
+  gates:{sampleAtLeast500:evaluationRows.length>=500,homeWinECELessThan005:summary(evaluationRows).homeWinECE<.05,
+    pointInTimeInputs:false}};
+console.log(JSON.stringify({source:'nflverse/nfldata@807a5c56ef0e8b3cac6d2dbff92c678165ecac81',
+  archiveHash:hash(raw),modelHash:hash(readFileSync(new URL('../src/simulation.js',import.meta.url))),
+  testMembershipHash:hash(evaluationRows.map(r=>r.id).join('\n')),finals:all.length,excluded,
+  limitations:['Revised finals lack original publication and correction timestamps.',
+    'Same-season game results may not match the data available before each historical kickoff.',
+    'The paired bootstrap treats games as independent and is descriptive only.',
+    '2024 and 2025 have different regular-season overtime rules.'],
+  development:summary(observed.filter(r=>r.season<2024)),evaluation,
+  seasons:Object.fromEntries([2021,2022,2023,2024,2025].map(s=>[s,summary(observed.filter(r=>r.season===s))]))},null,2));

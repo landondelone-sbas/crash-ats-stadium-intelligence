@@ -8,6 +8,12 @@
     "home-field": 490,
     "neutral": 26
   },
+  "limitations": [
+    "Revised finals lack original publication and correction timestamps.",
+    "Same-season game results may not match the data available before each historical kickoff.",
+    "The paired bootstrap treats games as independent and is descriptive only.",
+    "2024 and 2025 have different regular-season overtime rules."
+  ],
   "development": {
     "eligible": 508,
     "model": 0.49197957924650826,
@@ -26,7 +32,82 @@
     "modelMarginMAE": 10.527368834138269,
     "leagueMarginMAE": 11.39411671748493,
     "eloMarginMAE": 10.657485416119462,
-    "homeWinECE": 0.08091700931467795
+    "homeWinECE": 0.08091700931467795,
+    "calibration": [
+      {
+        "games": 33,
+        "meanPredictedHomeWin": 0.34705931063044265,
+        "observedHomeWin": 0.30303030303030304
+      },
+      {
+        "games": 34,
+        "meanPredictedHomeWin": 0.40309604744586247,
+        "observedHomeWin": 0.2647058823529412
+      },
+      {
+        "games": 33,
+        "meanPredictedHomeWin": 0.4432551919983332,
+        "observedHomeWin": 0.3939393939393939
+      },
+      {
+        "games": 34,
+        "meanPredictedHomeWin": 0.4695598282876991,
+        "observedHomeWin": 0.4117647058823529
+      },
+      {
+        "games": 33,
+        "meanPredictedHomeWin": 0.4849877074067405,
+        "observedHomeWin": 0.6363636363636364
+      },
+      {
+        "games": 34,
+        "meanPredictedHomeWin": 0.5015578826862805,
+        "observedHomeWin": 0.4117647058823529
+      },
+      {
+        "games": 33,
+        "meanPredictedHomeWin": 0.5245285336592094,
+        "observedHomeWin": 0.6060606060606061
+      },
+      {
+        "games": 34,
+        "meanPredictedHomeWin": 0.5461114794464613,
+        "observedHomeWin": 0.5
+      },
+      {
+        "games": 33,
+        "meanPredictedHomeWin": 0.615957194807885,
+        "observedHomeWin": 0.6363636363636364
+      },
+      {
+        "games": 34,
+        "meanPredictedHomeWin": 0.7242239755867718,
+        "observedHomeWin": 0.8529411764705882
+      }
+    ],
+    "brierDifferenceVsElo": {
+      "mean": -0.0035482065111912915,
+      "percentile95": [
+        -0.023336373896784755,
+        0.01586293056992137
+      ],
+      "unit": "Brier points; model minus reference; negative favors model",
+      "method": "paired game-level bootstrap, 2000 resamples"
+    },
+    "brierDifferenceVsLeague": {
+      "mean": -0.04617463688126418,
+      "percentile95": [
+        -0.06531288086758688,
+        -0.025934643452421757
+      ],
+      "unit": "Brier points; model minus reference; negative favors model",
+      "method": "paired game-level bootstrap, 2000 resamples"
+    },
+    "gates": {
+      "sampleAtLeast500": false,
+      "homeWinECELessThan005": false,
+      "pointInTimeInputs": false
+    }
   },
   "seasons": {
     "2021": {

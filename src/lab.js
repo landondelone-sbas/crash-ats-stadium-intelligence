@@ -15,6 +15,10 @@ function render() {
   const caption=document.createElement('p');
   caption.textContent=n.toLocaleString()+' trials · random starting number '+seed+' · snapshot '+new Date(checked).toLocaleString()+' · model 2026-v1';
   output.append(caption);
+  const precision=document.createElement('p');
+  precision.className='minor';
+  precision.textContent='At '+n.toLocaleString()+' trials, a 50% result has about ±'+(98/Math.sqrt(n)).toFixed(1)+' percentage points of sampling variation. Model uncertainty is not included.';
+  output.append(precision);
   for(const [labels,bins] of [[[home+' wins','Tie',away+' wins'],counts.win],[['Home covers','ATS push','Home misses'],counts.ats],[['Over','Total push','Under'],counts.total]]){
     if(!bins) continue;
     const row=document.createElement('div');row.className='lab-row';
