@@ -8,7 +8,7 @@ Each matchup now includes any ESPN-listed home spread and game total, the listed
 
 ## M1 dated briefing
 
-Search by stadium, city or current team, then open a venue and its listed games. The 2D map has keyboard-focusable pins for the 30 active domestic venues and appears automatically if the 3D engine fails. The normal view still starts with the animated Cesium flight. Dates with no game at a searched venue say so explicitly.
+Search by stadium, city or current team, then open a venue and its listed games. The quiet 2D map has keyboard-focusable dot pins for the 30 active domestic venues, a selected-stadium card, and one animated visitor-home-to-game route. It appears automatically if the 3D engine fails; reduced-motion settings show a static route. International venues remain available through search and the briefing, with an explicit outside-map label. The normal view still starts with the animated Cesium flight. Dates with no game at a searched venue say so explicitly.
 
 The game card shows ESPN schedule status, revision number and source check time; venue and viewer-local kickoff times; date-effective venue; home-stadium-to-game straight-line distance and timezone shift for both teams; previous completed game venue and its straight-line distance to the game as context; kickoff-to-kickoff rest; season scoring rates and last-five results; and roof type/position, surface and elevation with missing-data labels. The animated visitor flight uses the visiting team's date-effective home stadium. Travel estimates are not team itineraries. Kickoff-to-kickoff rest is not actual recovery time. Unknown roof state, surface or elevation is not guessed.
 

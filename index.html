@@ -19,7 +19,7 @@
 <section class="map-panel" aria-label="Interactive stadium globe">
 <div class="map-stage">
 <div id="globe" tabindex="0" aria-label="3D globe. Drag to orbit. Use the wheel to zoom."></div>
-<div id="map2d" hidden aria-label="Accessible 2D map of domestic NFL stadiums"><svg id="map2d-lines" viewBox="0 0 600 300" aria-hidden="true"></svg><div id="map2d-pins"></div><p class="map2d-note">Domestic stadiums shown. Search also finds international venues.</p></div>
+<div id="map2d" hidden aria-label="Accessible 2D map of domestic NFL stadiums"><div class="map2d-graphic"><svg id="map2d-lines" viewBox="0 0 600 300" aria-hidden="true"></svg><svg id="map2d-route" viewBox="0 0 600 300" aria-hidden="true"><path id="map2d-route-line"></path><circle id="map2d-route-light" r="5"></circle></svg><div id="map2d-pins"></div></div><div id="map2d-detail" aria-live="polite"><div><small>SELECTED STADIUM</small><strong id="map2d-detail-name">Choose a stadium</strong><span id="map2d-detail-meta">Select a dot or search by name.</span></div><button id="map2d-games" type="button" hidden>View games</button></div></div>
 <div class="map-heading"><span class="signal"></span><span id="shot">Loading globe</span></div>
 <div class="flight-sequence" aria-label="Flight sequence"><span data-step="globe">01 Globe</span><span data-step="route">02 Route</span><span data-step="stadium">03 Stadium</span></div>
 <div class="arrival-card" id="arrival-card" hidden><div class="arrival-marks"><img id="arrival-away" alt=""><img id="arrival-home" alt=""></div><div><span id="arrival-kicker">GAME VENUE</span><strong id="arrival-venue"></strong><small id="arrival-place"></small></div></div>

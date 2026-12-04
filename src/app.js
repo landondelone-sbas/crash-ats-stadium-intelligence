@@ -37,11 +37,12 @@ function clearGlobe(error) {
 $('globe-retry').onclick=()=>location.reload();
 function showMap(enabled) {
   mapMode=enabled;
+  document.querySelector('.map-panel').classList.toggle('map-is-2d',enabled);
   $('map2d').hidden=!enabled;
   $('globe').hidden=enabled;
   $('map-view').setAttribute('aria-pressed',String(enabled));
   $('map-view').textContent=enabled&&globe?'3D globe':'2D map';
-  if(enabled)set('shot','Stadium map');
+  if(enabled){set('shot','Stadium map');venueBrowser?.showGame(selected);}
   else if(globe){globe.resize();fly();}
 }
 $('map-view').onclick=()=>{if(globe)showMap(!mapMode);else showMap(true);};
@@ -153,6 +154,7 @@ function selectGame() {
     set('kickoff',venueError?'The provider venue is not mapped yet.':'Choose another date or week to explore a matchup.');
   }
   updateWeather();
+  if(mapMode)venueBrowser?.showGame(selected);
   fly();
 }
 function options(items, preferred) {
