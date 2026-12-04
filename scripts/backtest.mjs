@@ -4,7 +4,8 @@ import {preparePool} from '../src/simulation.js';
 
 // Pinned finals make this audit reproducible without a changing network response.
 // The archive contains revised finals, so it does not establish point-in-time availability.
-const raw=readFileSync(new URL('../data/backtest-finals.json',import.meta.url),'utf8');
+const canonical=text=>text.replace(/\r\n/g,'\n');
+const raw=canonical(readFileSync(new URL('../data/backtest-finals.json',import.meta.url),'utf8'));
 const all=JSON.parse(raw);
 if(new Set(all.map(g=>g.id)).size!==all.length) throw Error('Duplicate game ID');
 if(all.length!==1359) throw Error('Unexpected pinned finals count');
@@ -89,7 +90,7 @@ const evaluation={...summary(evaluationRows),calibration:calibration(evaluationR
   gates:{sampleAtLeast500:evaluationRows.length>=500,homeWinECELessThan005:summary(evaluationRows).homeWinECE<.05,
     pointInTimeInputs:false}};
 console.log(JSON.stringify({source:'nflverse/nfldata@807a5c56ef0e8b3cac6d2dbff92c678165ecac81',
-  archiveHash:hash(raw),modelHash:hash(readFileSync(new URL('../src/simulation.js',import.meta.url))),
+  archiveHash:hash(raw),modelHash:hash(canonical(readFileSync(new URL('../src/simulation.js',import.meta.url),'utf8'))),
   testMembershipHash:hash(evaluationRows.map(r=>r.id).join('\n')),finals:all.length,excluded,
   limitations:['Revised finals lack original publication and correction timestamps.',
     'Same-season game results may not match the data available before each historical kickoff.',

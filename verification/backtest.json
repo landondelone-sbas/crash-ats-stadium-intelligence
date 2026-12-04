@@ -1,7 +1,7 @@
 {
   "source": "nflverse/nfldata@807a5c56ef0e8b3cac6d2dbff92c678165ecac81",
-  "archiveHash": "2b931bf046c39e09716128dc4da75086fe154d490456d7f98ca1f374c2877f29",
-  "modelHash": "7a92c9929023c3e7c8a6b89d5433949d5c353306c6458ed32709c3e4ba7cc100",
+  "archiveHash": "bf571f9d0d787c590dd7b70b73dc59127617fee4a7f10e3d87b78cb4ce2e7df4",
+  "modelHash": "ea94ebe79e007853e6b7e69156fccbded563de02b81bdd7e34b3854503fd9497",
   "testMembershipHash": "f86f99972e5b54858b82fea1bbc2ef2b34bbbb1fdb9ca3d5f940b6fda0f82a2c",
   "finals": 1359,
   "excluded": {
