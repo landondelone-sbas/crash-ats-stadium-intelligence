@@ -36,3 +36,21 @@ Test scope is one desktop Chrome software WebGL renderer and an emulated mobile 
 All 30 domestic home venues now have 4 km surroundings and 2048-pixel stadium close-ups. The production matchup flow follows team travel with a neighborhood approach, a stadium descent and an automatic orbit. Reduced-motion users receive the close-up directly. Cancellation is checked during imagery loading and every animation stage. Buffalo retains its construction-date disclosure and illustrative bowl. International venues retain the existing schematic.
 All 30 domestic venues rendered successfully through the normal week/game selectors, with their team marks loaded. The production build and 15 unit tests passed. The expanded end-to-end test passed, including saved simulation results, market settlement totals, presentation view and interruption.
 The liquid-glass styling uses translucent blue gradients, backdrop blur, rounded borders and cyan/gold accents. The globe, team marks and camera sequence remain functional elements.
+
+## M1 dated briefing · December 4, 2026
+
+The ESPN refresh mapped all 272 fixtures to internal venue IDs and recorded the first dated revision for each. This is the baseline, not a reconstruction of changes before tracking began. A second refresh made no duplicate revisions. Snapshot status: 180 final, 68 scheduled, 24 time TBD; zero unknown venue IDs. The Pages workflow persists the revision ledger after a validated refresh.
+
+| Check | Result |
+| --- | --- |
+| `npm run refresh` | Exit 0; 272 games, 24 pending, 180 finals. |
+| `python -m unittest discover -s tests -p 'test_*.py'` | Exit 0; 5 tests. |
+| `npm test` | Exit 0; 19 tests. |
+| `npm run build` | Exit 0; Cesium 1.138.0 and 272 games. |
+| `node tests/m1-browser.mjs` | Exit 0; 30 accessible domestic pins, search, no-game date, status, records, saved briefing reload and 2D fallback. |
+| `node tests/browser.mjs` | Exit 0; full globe flight, camera, simulation and schedule path. |
+| `node tests/odds-browser.mjs` | Exit 0; source spreads/totals and Lab defaults. |
+| `node tests/mobile-browser.mjs` | Exit 0; emulated mobile WebGL/touch and unavailable-WebGL fallback. |
+| `git diff --check` | Exit 0; only local LF/CRLF conversion warnings. |
+
+Three Chrome checks launched concurrently timed out during initialization. Each passed when rerun alone. Physical iPhone GPU behavior still needs the user's device check. Saved briefings use browser local storage, so cross-device sync and a server archive are outside this static release. Actual itineraries, postgame recovery time, game-time roof position, verified surface/elevation, and historic point-in-time source corrections remain unavailable; the UI labels those gaps.

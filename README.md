@@ -5,6 +5,14 @@ Run `npm ci`, `npm run build` and `npm start` here. Open http://127.0.0.1:4178 i
 Select a week to browse every matchup, including pending games. A date filters by the NFL’s Eastern calendar. Kickoff is displayed in venue time. Choose Globe for a whole-Earth view, Route to frame the travel estimate, Replay flight for the full approach, or Orbit stadium for an 18-second camera move. Drag to interrupt the flight. Presentation view removes schedule controls. Escape restores them.
 
 Each matchup now includes any ESPN-listed home spread and game total, the listed provider, and the schedule snapshot check time. Missing lines display as unavailable. The Simulation Lab starts its scenario fields at the listed lines when present; they remain editable. The local preview refreshes ESPN data every six hours, and GitHub Pages rebuilds on a six-hour schedule. These are source snapshots, not live odds at the moment of viewing.
+
+## M1 dated briefing
+
+Search by stadium, city or current team, then open a venue and its listed games. The 2D map has keyboard-focusable pins for the 30 active domestic venues and appears automatically if the 3D engine fails. The normal view still starts with the animated Cesium flight. Dates with no game at a searched venue say so explicitly.
+
+The game card shows ESPN schedule status, revision number and source check time; venue and viewer-local kickoff times; date-effective venue; both teams' previous completed game venues, straight-line travel and timezone differences; kickoff-to-kickoff rest; season scoring rates and last-five results; and roof type/position, surface and elevation with missing-data labels. Travel is an estimate, not a team itinerary. Kickoff-to-kickoff rest is not actual recovery time. Unknown roof state, surface or elevation is not guessed.
+
+"Save current briefing" freezes the displayed facts in this browser's local storage, with a save time and schedule check time. It is private to that device/browser and is not a server archive. The schedule revision ledger begins with the first tracked December 4 snapshot; earlier changes cannot be reconstructed. The six-hour Pages refresh persists revisions when schedule facts change.
      
 ## Files
      
@@ -25,13 +33,13 @@ Each matchup now includes any ESPN-listed home spread and game total, the listed
      
 Run `npm test` for deterministic checks. With the local server running, use `node tests/browser.mjs` for Chrome verification. Set CHROME_PATH if Chrome is installed elsewhere. Optional CAPTURE_DIR saves rendered frames.
 
-For a mobile-sized touch check, run `node tests/mobile-browser.mjs`. Coarse-pointer devices use Cesium's default-power WebGL context, a non-preserved drawing buffer, reduced antialiasing and a 30 fps target. If WebGL initialization fails, the fallback now displays the browser's error reason and a retry button while the text briefing remains available. Desktop mobile emulation cannot confirm behavior on an iPhone GPU; a physical iPhone check is still needed.
+For a mobile-sized touch check, run `node tests/mobile-browser.mjs`. Coarse-pointer devices use Cesium's default-power WebGL context, a non-preserved drawing buffer, reduced antialiasing and a 30 fps target. If WebGL initialization fails, the accessible 2D stadium map appears with the browser's error reason and a retry button while the text briefing remains available. Desktop mobile emulation cannot confirm behavior on an iPhone GPU; a physical iPhone check is still needed.
 
 The globe flight now shows Globe, Route and Stadium stages and keeps a matchup/venue card over the arrival scene. Both team marks remain visible in presentation view. All 30 domestic venue close-ups were rendered in Chrome; the 32 teams share those 30 home venues. Aerials are dated source imagery on estimated relief, not venue-specific engineering models.
 
 The Simulation Lab evaluation runs offline with `node scripts/backtest.mjs` from `data/backtest-finals.json`; `python scripts/backtest_input.py` is the explicit source refresh path. `verification/backtest.json` records source/model hashes, per-season results, calibration deciles, paired game-level bootstrap ranges, and release gates. On the 2024–25 holdout, 335 games qualify, home-win ECE is 0.0809, and the model-versus-Elo Brier difference is -0.0035 with a descriptive 95% interval of [-0.0233, 0.0159]. The sample, calibration and point-in-time input gates remain unmet. Simulation draws show sampling variation separately from unmeasured model uncertainty.
      
-Coverage is the 2026 regular season. The December 3 schedule snapshot requires editorial refresh for future flexes. The stadium geometry is a shared cutaway with approximate centroids. Roof position and team itineraries are unknown. Forecasts require a current NWS period covering kickoff. League and map data otherwise work locally. Commercial schedule redistribution and monetized video rights have not been cleared in this project.
+Coverage is the 2026 regular season. The stadium geometry is a shared cutaway with approximate centroids. Roof position and team itineraries are unknown. Forecasts require a current NWS period covering kickoff. League and map data otherwise work locally. Commercial schedule redistribution and monetized video rights have not been cleared in this project.
 December 3 venue update: all 30 domestic venues use dated USDA aerials over an estimated 3D stadium footprint. Buffalo uses a schematic over its construction-era aerial. International locations use the earlier schematic. Team logos come from the local sports video cache. The local server refreshes all 18 ESPN scoreboards on startup and every six hours, retrying a failed refresh after 15 minutes. Reload the page to see a newer snapshot or use npm run refresh to fetch now. Phase 2 team records and scoring totals are calculated from earlier-date completed games in the latest snapshot.
 
 ## Optional future ideas

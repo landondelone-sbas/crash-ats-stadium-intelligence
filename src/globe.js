@@ -224,5 +224,11 @@ export async function mountGlobe(container, credits, status, onFail) {
     }
   }
   camera.setView({destination:C.Cartesian3.fromDegrees(-101,35,13600000)});
-  return {show,overview,world,orbit};
+  function focusVenue(venue){
+    stop();
+    setStatus('Stadium location');
+    camera.flyToBoundingSphere(new C.BoundingSphere(coord(venue),135),{duration:reduced.matches?0:1.4,
+      offset:new C.HeadingPitchRange(0,C.Math.toRadians(-55),7000)});
+  }
+  return {show,overview,world,orbit,focusVenue,resize:()=>viewer.resize()};
 }

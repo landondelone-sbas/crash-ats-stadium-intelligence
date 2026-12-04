@@ -20,6 +20,12 @@ test('all 30 active domestic sites have dated aerials and all 32 teams have loca
 test('pregame record counts completed earlier games, swaps sides, suppresses pending date',()=>{
  const game={date:'2026-10-01',away:'A',home:'B',final:[14,20]};
  const games=[game,{...game,date:'2026-10-03',final:[42,0]}, {...game,final:null}];
- assert.deepEqual(priorRecord(games,'B',{date:'2026-10-03'},'2026-12-03'),{w:1,l:0,t:0,points:20,allowed:14});
+ const r=priorRecord(games,'B',{date:'2026-10-03'},'2026-12-03');
+ assert.equal(r.w,1);assert.equal(r.l,0);assert.equal(r.t,0);
+ assert.equal(r.points,20);assert.equal(r.allowed,14);
+ assert.equal(r.gamesPlayed,1);
+ assert.equal(r.pointsPerGame,20);assert.equal(r.allowedPerGame,14);
+ assert.deepEqual(r.lastFive,['2026-10-01']);
+ assert.deepEqual(r.lastFiveRecord,{w:1,l:0,t:0});
  assert.equal(priorRecord(games,'A',{date:null},'2026-12-03'),null);
 });

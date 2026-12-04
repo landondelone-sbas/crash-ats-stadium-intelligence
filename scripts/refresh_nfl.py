@@ -8,6 +8,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ET = ZoneInfo('America/New_York')
 aliases = {'LAR':'LA','WSH':'WAS'}
+VENUE_IDS=json.loads((ROOT/'data/espn-venue-map.json').read_text())
+
+def resolve_venue(venue):
+    return VENUE_IDS.get(str((venue or {}).get('id')))
+
+def append_revisions(ledger,rows,checked):
+    """Append a dated revision only when a game's schedule, status, venue or final changes."""
+    fields=('kickoff','date','status','venueId','final')
+    for game_id,row in rows.items():
+        versions=ledger.setdefault(game_id,[])
+        current={field:row.get(field) for field in fields}
+        if versions and all(versions[-1].get(field)==current[field] for field in fields):
+            row['revision']=versions[-1]['revision']
+            row['revisedAt']=versions[-1]['retrievedAt']
+            continue
+        revision={'revision':len(versions)+1,'retrievedAt':checked,**current}
+        versions.append(revision)
+        row['revision']=revision['revision']
+        row['revisedAt']=checked
+    return ledger
 
 def extract_odds(competition):
     """Keep only sourced, close home spread and total; never infer a sign from 'details'."""
@@ -50,21 +70,33 @@ def fetch_week(week):
         status=c['status']['type']
         verified=c.get('timeValid') is True and status['name'] not in ('STATUS_POSTPONED','STATUS_CANCELED','STATUS_DELAYED')
         kickoff=datetime.fromisoformat(c['date'].replace('Z','+00:00')) if verified else None
+        state={'STATUS_FINAL':'final','STATUS_POSTPONED':'postponed','STATUS_CANCELED':'cancelled',
+               'STATUS_DELAYED':'delayed'}.get(status['name'],'in_progress' if status.get('state')=='in' else
+               'scheduled' if verified else 'time_tbd')
+        provider_venue=c.get('venue') or {}
         rows[key]=dict(kickoff=kickoff.isoformat().replace('+00:00','Z') if kickoff else None,
                        date=kickoff.astimezone(ET).date().isoformat() if kickoff else None,
                        final=[int(teams[s]['score']) for s in ('away','home')] if status['completed'] and status['name']=='STATUS_FINAL' else None,
-                       odds=extract_odds(c))
+                       status=state,venueId=resolve_venue(provider_venue),
+                       providerVenueName=provider_venue.get('fullName'),odds=extract_odds(c))
     return rows
 def main():
     base=json.loads((ROOT/'data/games.json').read_text())
     with ThreadPoolExecutor(max_workers=4) as pool:
         rows={k:v for group in pool.map(fetch_week,range(1,19)) for k,v in group.items()}
     if set(rows)!={g['id'] for g in base}: raise ValueError('Incomplete or changed matchups. Prior snapshot retained.')
-    output={'checked':datetime.now(timezone.utc).isoformat(),'games':rows}
+    checked=datetime.now(timezone.utc).isoformat()
+    ledger_path=ROOT/'data/schedule-revisions.json'
+    ledger=json.loads(ledger_path.read_text()) if ledger_path.exists() else {}
+    append_revisions(ledger,rows,checked)
+    output={'checked':checked,'games':rows}
     for folder in [ROOT/'data',ROOT/'dist/data']:
         if folder.exists():
             with tempfile.NamedTemporaryFile('w',dir=folder,delete=False) as tmp:
                 json.dump(output,tmp,separators=(',',':'))
             os.replace(tmp.name,folder/'schedule-update.json')
+    with tempfile.NamedTemporaryFile('w',dir=ledger_path.parent,delete=False,encoding='utf-8') as tmp:
+        json.dump(ledger,tmp,separators=(',',':'))
+    os.replace(tmp.name,ledger_path)
     print(len(rows),'games;',sum(not r['kickoff'] for r in rows.values()),'pending;',sum(r['final'] is not None for r in rows.values()),'finals.')
 if __name__=='__main__': main()

@@ -14,25 +14,28 @@
 <label>Game date <span>(Eastern)</span><input id="date" type="date" min="2026-09-09" max="2027-01-10"></label>
 <label class="game-label">Matchup<select id="game"></select></label>
 </section>
+<section class="venue-finder" aria-label="Find a stadium"><label for="venue-query">Find stadium, city or team<input id="venue-query" type="search" autocomplete="off" placeholder="SoFi, Inglewood, Rams…"></label><div id="venue-results" class="venue-results" role="list" hidden></div><div id="venue-selection" hidden><strong id="venue-selection-name"></strong><p id="venue-selection-meta"></p><div id="venue-selection-games"></div></div></section>
 <div class="desk">
 <section class="map-panel" aria-label="Interactive stadium globe">
 <div id="globe" tabindex="0" aria-label="3D globe. Drag to orbit. Use the wheel to zoom."></div>
+<div id="map2d" hidden aria-label="Accessible 2D map of domestic NFL stadiums"><svg id="map2d-lines" viewBox="0 0 600 300" aria-hidden="true"></svg><div id="map2d-pins"></div><p class="map2d-note">Domestic stadiums shown. Search also finds international venues.</p></div>
 <div class="map-heading"><span class="signal"></span><span id="shot">Loading globe</span></div>
 <div class="flight-sequence" aria-label="Flight sequence"><span data-step="globe">01 Globe</span><span data-step="route">02 Route</span><span data-step="stadium">03 Stadium</span></div>
 <div class="arrival-card" id="arrival-card" hidden><div class="arrival-marks"><img id="arrival-away" alt=""><img id="arrival-home" alt=""></div><div><span id="arrival-kicker">GAME VENUE</span><strong id="arrival-venue"></strong><small id="arrival-place"></small></div></div>
 <div id="map-error" role="status" hidden>3D globe unavailable. The stadium briefing is available below.<br><small id="globe-reason"></small><br><button id="globe-retry" type="button">Retry globe</button></div>
-<div class="map-tools"><button id="world" disabled>Globe</button><button id="overview" disabled>Route</button><button id="replay" disabled>↻ Replay flight</button><button id="orbit" disabled>Orbit stadium</button></div>
+<div class="map-tools"><button id="map-view" aria-pressed="false">2D map</button><button id="world" disabled>Globe</button><button id="overview" disabled>Route</button><button id="replay" disabled>↻ Replay flight</button><button id="orbit" disabled>Orbit stadium</button></div>
 <div class="map-credit"><span>Cesium · Natural Earth</span><div id="credits"></div></div>
 </section>
 <aside aria-label="Game briefing">
-<div class="brief-head"><p class="kicker" id="week-label">NFL · 2026</p><div id="marks" hidden><img id="away-mark" alt=""><img id="home-mark" alt=""></div><h1 id="title">Stadium briefing</h1><p class="kickoff" id="kickoff"></p></div>
+<div class="brief-head"><p class="kicker" id="week-label">NFL · 2026</p><div id="marks" hidden><img id="away-mark" alt=""><img id="home-mark" alt=""></div><h1 id="title">Stadium briefing</h1><p class="kickoff" id="kickoff"></p><p class="minor" id="viewer-time"></p><p class="minor" id="game-status"></p></div>
 <div class="brief-body" id="details" hidden>
-<section><h2>Game venue</h2><h3 id="venue"></h3><p id="place"></p><p id="capture" class="minor"></p><a id="sofi-preview" href="./sofi.html" hidden>Watch the Hollywood Park fly-in</a><div class="datum"><span>Roof</span><strong id="roof"></strong></div></section>
-<section><h2>Visitor travel</h2><div class="metrics"><div><strong id="miles"></strong> <small>mi</small></div><div><strong id="shift"></strong> <small id="shift-unit">hr shift</small></div></div><p id="route"></p><p class="minor">Great-circle estimate from the visiting team’s home stadium.</p></section>
+<section><h2>Game venue</h2><h3 id="venue"></h3><p id="place"></p><p id="capture" class="minor"></p><a id="sofi-preview" href="./sofi.html" hidden>Watch the Hollywood Park fly-in</a><div class="datum"><span>Roof type</span><strong id="roof"></strong></div><div class="datum"><span>Game roof state</span><strong id="roof-state">Unknown · not sourced</strong></div><div class="datum"><span>Surface</span><strong id="surface">Unverified</strong></div><div class="datum"><span>Elevation</span><strong id="elevation">Not sourced</strong></div><p id="venue-source" class="minor"></p></section>
+<section><h2>Team travel and rest</h2><div class="travel-card"><strong id="away-travel-team"></strong><div class="metrics"><div><strong id="miles"></strong> <small>mi</small></div><div><strong id="shift"></strong> <small>hr shift</small></div></div><p id="route"></p><p id="away-rest" class="minor"></p></div><div class="travel-card"><strong id="home-travel-team"></strong><div class="metrics"><div><strong id="home-miles"></strong> <small>mi</small></div><div><strong id="home-shift"></strong> <small>hr shift</small></div></div><p id="home-route"></p><p id="home-rest" class="minor"></p></div><p class="minor">Straight-line estimates from each team’s previous completed game venue. A home-base fallback is labeled; these are not actual itineraries.</p></section>
 <section><h2>Season to date</h2><p id="records"></p></section><section><h2>Market lines</h2><div class="metrics" id="market-lines"><div><strong id="market-spread"></strong> <small>home spread</small></div><div><strong id="market-total"></strong> <small>total</small></div></div><p id="market-source" class="minor"></p></section><section><h2>Kickoff weather</h2><p id="weather" role="status"></p><p id="weather-meta" class="minor"></p><p id="exposure"></p><button id="retry" hidden>Retry forecast</button></section>
 </div>
 </aside>
 </div>
+<section class="saved-briefs" aria-label="Saved briefing"><h2>Saved briefing</h2><p class="minor">Save a private copy of the displayed facts and their check time on this device.</p><button id="save-brief" type="button">Save current briefing</button><label for="saved-list">View saved copy<select id="saved-list"><option value="">Choose a saved briefing</option></select></label><pre id="saved-content" hidden></pre></section>
 <details id="lab" hidden><summary>Simulation Lab <small>Experimental</small></summary>
 <p>Sample paired final scores from comparable 2026 regular-season games. The percentages describe this unvalidated model’s draws.</p>
 <p class="lab-evidence">Historical check: 335 eligible games in 2024–25 · home-win calibration error 8.1 percentage points. Revised finals prevent a point-in-time accuracy claim. <a href="./verification/backtest.json">Evaluation details</a></p>
