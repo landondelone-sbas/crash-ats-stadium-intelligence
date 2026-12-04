@@ -40,12 +40,16 @@
 <p>Sample paired final scores from comparable 2026 regular-season games. The percentages describe this unvalidated model’s draws.</p>
 <p class="lab-evidence">Historical check: 335 eligible games in 2024–25 · home-win calibration error 8.1 percentage points. Revised finals prevent a point-in-time accuracy claim. <a href="./verification/backtest.json">Evaluation details</a></p>
 <p id="lab-status"></p>
+<label>Scenario<select id="lab-mode"><option value="scheduled">Selected scheduled game</option><option value="hypothetical">Hypothetical matchup</option></select></label>
+<div id="lab-hypo" hidden><label>Nominal home team<select id="lab-home"></select></label><label>Away team<select id="lab-away"></select></label><label>Venue<select id="lab-venue"></select></label><label><input id="lab-neutral" type="checkbox"> Neutral site</label><label>Hypothetical kickoff (UTC)<input id="lab-kickoff" type="datetime-local"></label></div>
+<p id="lab-context" class="minor"></p>
 <form id="lab-form"><label>Trials<input id="lab-n" type="number" min="1" max="100000" value="500" required></label>
 <label>Random starting number<input id="lab-seed" type="number" min="0" max="4294967295" value="42" required></label>
 <label>Scenario home spread<input id="lab-spread" type="number" step="0.5" placeholder="Optional"></label>
-<label>Scenario total<input id="lab-total" type="number" min="0" step="0.5" placeholder="Optional"></label>
-<button id="lab-run">Run simulation</button></form>
-<div id="lab-output" aria-live="polite"></div></details>
+<label>Scenario total<input id="lab-total" type="number" min="0" step="0.5" placeholder="Optional"></label><p class="minor">Scheduled games start from the listed line when available. Edits are manual scenario lines; no wagers are placed.</p>
+<button id="lab-run">Run simulation</button><button id="lab-cancel" type="button" hidden>Cancel run</button></form>
+<label>Saved runs<select id="lab-saved"><option value="">Choose a completed run</option></select></label><button id="lab-replay" type="button" disabled>Replay and verify saved run</button>
+<p id="lab-run-meta" class="minor"></p><div id="lab-output" aria-live="polite"></div></details>
 <footer><span>Crash Against the Spread</span><span><span id="checked">Schedule snapshot · Dec 3, 2026</span> · <a href="https://github.com/nflverse/nfldata/tree/807a5c56ef0e8b3cac6d2dbff92c678165ecac81">nflverse</a> · <a href="./notices/sources.md">Sources &amp; credits</a></span></footer>
 </main>
 <script>window.CESIUM_BASE_URL='./cesium/';</script>

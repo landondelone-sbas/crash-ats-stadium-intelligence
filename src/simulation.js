@@ -36,7 +36,7 @@ export function preparePool(games,game,checked,now=Date.now()) {
   const effective=total**2/weights.reduce((s,w)=>s+w*w,0);
   if(effective<30) return {reason:'Insufficient comparable history: effective sample '+effective.toFixed(1)+' (30 required).'};
   let sum=0;
-  return {rows:near.map((r,i)=>({score:r.score,limit:(sum+=weights[i])/total})),effective,checked};
+  return {rows:near.map((r,i)=>({id:r.id,score:r.score,limit:(sum+=weights[i])/total})),effective,checked};
 }
 export function draw(pool,n,seed) {
   if(!Number.isInteger(n)||n<1||n>100000) throw new RangeError('Trials must be 1–100,000.');

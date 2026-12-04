@@ -1,0 +1,75 @@
+import puppeteer from 'puppeteer-core';
+import assert from 'node:assert/strict';
+const browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,
+  args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const base=process.env.APP_URL||'http://127.0.0.1:4178/';
+try{
+  const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.stack||e.message));
+  await page.goto(base);
+  await page.waitForSelector('#lab-mode');
+  await page.select('#week','14');await page.select('#game','2026_14_MIN_NE');
+  await page.waitForSelector('#lab-run:not(:disabled)');
+  await page.click('#lab summary');
+  await page.$eval('#lab-n',e=>e.value='100');
+  await page.click('#lab-run');
+  await page.waitForFunction(()=>document.querySelector('#lab-run-meta').textContent.includes('100 trials'));
+  const run100=await page.evaluate(()=>{
+    const id=JSON.parse(localStorage.getItem('crash-ats/lab/run-v2/index'))[0];
+    return JSON.parse(localStorage.getItem('crash-ats/lab/run-v2/'+id));
+  });
+  assert.equal(run100.hist.reduce((s,r)=>s+r[2],0),100);
+  assert.equal(run100.inputHash.length,64);assert.equal(run100.outputHash.length,64);
+  await page.click('#lab-run');
+  await page.waitForFunction(()=>document.querySelector('#lab-status').textContent.includes('Reused identical completed run'));
+  assert.equal(await page.$eval('#lab-saved',e=>e.value),run100.id);
+  await page.click('#lab-replay');
+  await page.waitForFunction(()=>document.querySelector('#lab-status').textContent.includes('Replay verified'));
+  await page.waitForSelector('.lab-row');
+  await page.$eval('#lab-spread',e=>{e.value='-3';e.dispatchEvent(new Event('input',{bubbles:true}));});
+  assert.match(await page.$eval('#lab-output',e=>e.textContent),/Home covers/);
+  assert.equal(await page.$eval('#lab-run-meta',(e,hash)=>e.textContent.includes(hash),run100.outputHash),true);
+  await page.$eval('#lab-n',e=>e.value='500');await page.click('#lab-run');
+  await page.waitForFunction(()=>document.querySelector('#lab-run-meta').textContent.includes('500 trials'));
+  const run500=await page.evaluate(()=>{
+    const id=JSON.parse(localStorage.getItem('crash-ats/lab/run-v2/index'))[0];
+    return JSON.parse(localStorage.getItem('crash-ats/lab/run-v2/'+id));
+  });
+  for(const [away,home,count] of run100.hist)assert.ok(run500.hist.find(r=>r[0]===away&&r[1]===home)[2]>=count);
+  await page.select('#lab-mode','hypothetical');
+  await page.select('#lab-home','KC');
+  await page.select('#lab-away','KC');
+  assert.equal(await page.$eval('#lab-run',e=>e.disabled),true);
+  assert.match(await page.$eval('#lab-status',e=>e.textContent),/different/);
+  await page.select('#lab-away','LA');
+  await page.click('#lab-neutral');
+  assert.match(await page.$eval('#lab-status',e=>e.textContent),/Insufficient/);
+  await page.click('#lab-neutral');
+  await page.$eval('#lab-kickoff',e=>{e.value=new Date(Date.now()+172800000).toISOString().slice(0,16);e.dispatchEvent(new Event('change',{bubbles:true}));});
+  await page.waitForSelector('#lab-run:not(:disabled)');
+  await page.$eval('#lab-n',e=>e.value='1');
+  await page.$eval('#lab-spread',e=>e.value='');
+  await page.$eval('#lab-total',e=>e.value='');
+  await page.click('#lab-run');
+  await page.waitForFunction(()=>document.querySelector('#lab-run-meta').textContent.includes('1 trials'));
+  assert.match(await page.$eval('#lab-output',e=>e.textContent),/one trial gives broad uncertainty/);
+  assert.doesNotMatch(await page.$eval('#lab-output',e=>e.textContent),/Home covers/);
+  await page.$eval('#lab-n',e=>e.value='100000');
+  await page.click('#lab-run');
+  await page.waitForFunction(()=>document.querySelector('#lab-run-meta').textContent.includes('100,000 trials'),{timeout:30000});
+  const large=await page.evaluate(()=>{
+    const id=JSON.parse(localStorage.getItem('crash-ats/lab/run-v2/index'))[0];
+    return JSON.parse(localStorage.getItem('crash-ats/lab/run-v2/'+id));
+  });
+  assert.equal(large.hist.reduce((s,r)=>s+r[2],0),100000);
+  await page.reload();
+  await page.waitForFunction(id=>[...document.querySelector('#lab-saved').options].some(o=>o.value===id),{},large.id);
+  await page.click('#lab summary');
+  await page.select('#lab-saved',large.id);
+  assert.match(await page.$eval('#lab-run-meta',e=>e.textContent),/100,000 trials/);
+  await page.click('#lab-replay');
+  await page.waitForFunction(()=>document.querySelector('#lab-status').textContent.includes('Replay verified'));
+  await page.setViewport({width:360,height:800,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  assert.deepEqual(errors,[]);
+  console.log('PASS worker replay, 100→500 extension, line resettlement, hypothetical validation, sparse neutral, N=1 and 100,000.');
+}finally{await browser.close();}

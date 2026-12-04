@@ -55,3 +55,24 @@ The ESPN refresh mapped all 272 fixtures to internal venue IDs and recorded the 
 | `git diff --check` | Exit 0; only local LF/CRLF conversion warnings. |
 
 Three Chrome checks launched concurrently timed out during initialization. Each passed when rerun alone. Physical iPhone GPU behavior still needs the user's device check. Saved briefings use browser local storage, so cross-device sync and a server archive are outside this static release. Actual itineraries, postgame recovery time, game-time roof position, verified surface/elevation, and historic point-in-time source corrections remain unavailable; the UI labels those gaps.
+
+## M2 experimental lab · December 4, 2026
+
+The local browser Worker processes a frozen weighted score pool and stores completed runs with separate input, draw and settlement SHA-256 hashes. The saved run includes the seed, row IDs, score pairs, cumulative weights, cutoff, model/RNG versions and market source when present. Replay recomputes the input hash before drawing and compares the resulting histogram hash. An identical request reuses its completed run. Editing a line changes settlement but not draws; extension starts from the same RNG stream. Legacy local Lab runs remain viewable without a provenance hash or replay claim.
+
+| Check | Result |
+| --- | --- |
+| `npm test` | Exit 0; 22 tests, including scenario validation, half-point settlement, canonical hash and pinned backtest equality. |
+| `python -m unittest discover -s tests -p 'test_*.py'` | Exit 0; 5 ingestion tests. |
+| `npm run build` | Exit 0; local Cesium 1.138.0 and 272 games. |
+| `node tests/m2-browser.mjs` | Exit 0; independent worker replay, 100-to-500 extension, line resettlement, invalid/sparse hypothetical inputs, one trial, 100,000 trials, saved reload and 360 px layout. |
+| `node tests/browser.mjs` | Exit 0; existing animated globe, stadium arrival, replay, simulation, presentation and date flows. |
+| `node tests/odds-browser.mjs` | Exit 0; listed market and Lab defaults. |
+| `node tests/m1-browser.mjs` | Exit 0; M1 search, saved briefing and 2D fallback unchanged. |
+| `node tests/mobile-browser.mjs` | Exit 0; emulated mobile WebGL/touch and no-WebGL fallback. |
+| `node scripts/backtest.mjs` | Exit 0; pinned report regenerated after adding source row IDs to the pool. Numeric metrics unchanged; model source hash changed. |
+| `git diff --check` | Exit 0; local LF/CRLF warnings only. |
+
+The [model card](verification/model-card-2026-v1.md) records why the public probability gate remains closed. The holdout has 335 eligible games versus the proposed 500, home-win ECE 0.0809 versus 0.05, and no reliable historical publication times for revised finals. A licensed as-of archive, locked training artifact, cutoff-time odds and independent modeling signoff are still required. The present job is a cancellable browser Worker with private local storage; the PRD's server API, durable queue, account-level replay and rate limits are not deployed.
+
+An M2 browser rerun exposed an intermittent Cesium travel-dot error: a frame timestamp before `performance.now()` made the first path index negative. `src/globe.js` now clamps progress at zero and handles an empty path. Two consecutive M2 browser reruns passed after the fix.

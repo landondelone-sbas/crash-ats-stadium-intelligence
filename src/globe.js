@@ -125,7 +125,8 @@ export async function mountGlobe(container, credits, status, onFail) {
       const start = performance.now();
       function frame(now) {
         if (signal.aborted) return resolve();
-        const t = Math.min((now-start)/2800,1) * (points.length-1);
+        if (!points.length) return resolve();
+        const t = Math.max(0,Math.min((now-start)/2800,1)) * (points.length-1);
         const i=Math.floor(t);
         dot.position=C.Cartesian3.lerp(points[i],points[Math.min(i+1,points.length-1)], t-i, new C.Cartesian3());
         if (t < points.length-1) requestAnimationFrame(frame);

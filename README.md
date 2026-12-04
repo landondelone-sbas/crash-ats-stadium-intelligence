@@ -13,6 +13,14 @@ Search by stadium, city or current team, then open a venue and its listed games.
 The game card shows ESPN schedule status, revision number and source check time; venue and viewer-local kickoff times; date-effective venue; both teams' previous completed game venues, straight-line travel and timezone differences; kickoff-to-kickoff rest; season scoring rates and last-five results; and roof type/position, surface and elevation with missing-data labels. Travel is an estimate, not a team itinerary. Kickoff-to-kickoff rest is not actual recovery time. Unknown roof state, surface or elevation is not guessed.
 
 "Save current briefing" freezes the displayed facts in this browser's local storage, with a save time and schedule check time. It is private to that device/browser and is not a server archive. The schedule revision ledger begins with the first tracked December 4 snapshot; earlier changes cannot be reconstructed. The six-hour Pages refresh persists revisions when schedule facts change.
+
+## M2 experimental lab
+
+The Simulation Lab now runs the paired-score sampler in a browser Worker. Select a scheduled game or a hypothetical future 2026 regular-season NFL matchup with two different teams, venue and neutral flag. The latest schedule check is the cutoff. Sparse neutral pools, unsupported seasons, past kickoffs and invalid combinations show a reason instead of a prediction. Trials 1–100,000 and unsigned 32-bit starting numbers are accepted. Cancel stops an active worker without saving a partial result.
+
+Completed runs save a frozen pool, scenario, sorted score histogram and SHA-256 input/draw hashes on this device. Replay checks both hashes and draws again; 100-to-500 extension with the same starting number preserves the first 100. Changing a signed home spread or total resettles the same draws and produces a separate settlement hash. The card shows exact counts, expected score, median, central 80% score interval, 95% Wilson sampling intervals and paired score distribution. Listed ESPN lines are distinguished from edited scenario lines. Older locally saved Lab results remain visible as legacy runs without the new replay provenance.
+
+This is an experimental local worker, not a durable API/queue or an approved probability model. The [model card](verification/model-card-2026-v1.md) and [pinned audit](verification/backtest.json) explain the failed historical publication gates and unavailable point-in-time inputs. The Lab remains separate from the verified stadium briefing.
      
 ## Files
      

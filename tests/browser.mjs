@@ -50,6 +50,7 @@ try {
   await page.click('#lab summary');
   assert.match(await text('label:has(#lab-seed)'),/Random starting number/);
   await page.click('#lab-run');
+  await page.waitForSelector('.lab-row');
   const wins=()=>page.$eval('.lab-row',e=>e.innerText);
   const original=await wins();
   await page.$eval('#lab-spread',el=>{el.value='-3';el.dispatchEvent(new Event('input',{bubbles:true}));});
@@ -61,6 +62,7 @@ try {
   await page.waitForSelector('#replay:not(:disabled)');
   await page.select('#week','14');
   await page.select('#game','2026_14_MIN_NE');
+  await page.waitForSelector('.lab-row');
   if(!await page.$eval('#lab',e=>e.open)) await page.click('#lab summary');
   assert.equal(await wins(),original);
   await shot('simulation');

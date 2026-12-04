@@ -16,7 +16,10 @@ try{
  assert.equal(await page.$eval('#lab-total',e=>e.value),String(listed.total));
  await page.click('#lab summary');
  await page.click('#lab-run');
+ await page.waitForSelector('.lab-row');
+ await page.waitForFunction(()=>document.querySelector('#lab-output').textContent.includes('ESPN-listed'));
  assert.ok(await page.$('.lab-row'));
+ assert.match(await page.$eval('#lab-output',e=>e.textContent),/ESPN-listed/);
  assert.deepEqual(errors,[]);
  console.log('PASS sourced spread/total and Lab defaults.');
 }finally{await browser.close()}
