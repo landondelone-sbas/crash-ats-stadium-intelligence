@@ -25,8 +25,10 @@ function clearGlobe(error) {
   globe=undefined;
   set('shot','Text briefing');
   $('map-error').hidden=false;
+  set('globe-reason',String(error?.message || 'WebGL could not start on this device.').slice(0,220));
   $('world').disabled=$('orbit').disabled=$('overview').disabled=$('replay').disabled=true;
 }
+$('globe-retry').onclick=()=>location.reload();
 function fly() {
   globe?.show(selected).catch(clearGlobe);
 }
@@ -151,7 +153,7 @@ try {
     const script=document.createElement('script');
     script.src='./cesium/Cesium.js';
     script.onload=resolve;
-    script.onerror=reject;
+    script.onerror=()=>reject(new Error('The 3D engine could not be loaded.'));
     document.head.append(script);
   });
   globe=await mountGlobe($('globe'),$('credits'),$('shot'),clearGlobe);

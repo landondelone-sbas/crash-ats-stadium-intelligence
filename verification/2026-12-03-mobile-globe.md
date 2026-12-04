@@ -1,0 +1,7 @@
+# Mobile globe investigation, December 3, 2026
+
+The user reported “3D globe unavailable” on an updated iPhone. That message comes from `clearGlobe` after Cesium loading, initialization or rendering fails; the previous UI hid the actual exception. Desktop Chrome at 390 × 844 with device scale 3 reproduced the existing high-performance, preserved-buffer WebGL request, though it did not reproduce the failure. Cesium's renderer defaults to high-performance; a Cesium community iPhone report identified that context preference as one possible initialization failure on some devices. The exact iPhone exception remains unknown.
+
+The viewer now requests default power on coarse-pointer devices, avoids preserving the drawing buffer, disables antialiasing and multisample passes, uses the 3D-only scene and targets 30 fps. The fallback displays the error reason with a retry control. Desktop rendering keeps the preserved buffer used by screenshots.
+
+Verification: `npm run build` exited 0 for 272 games; `npm test` passed 16/16; `node tests/mobile-browser.mjs` passed a mobile-sized WebGL startup, touch drag, layout and deliberately disabled-WebGL fallback; `node tests/browser.mjs` passed the existing animated desktop flow; `git diff --check` reported no whitespace errors. These tests do not establish that the original iPhone fault is fixed. The device must reload this build and report the displayed reason if the fallback persists.
