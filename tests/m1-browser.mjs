@@ -18,10 +18,27 @@ try{
   assert.equal(await page.$eval('#map2d-detail-name',el=>el.textContent),'SoFi Stadium');
   assert.deepEqual(await page.$eval('#map2d-route-line',el=>[el.dataset.origin,el.dataset.destination]),['kc','inglewood']);
   assert.ok(await page.$eval('#map2d-route-line',el=>el.getAttribute('d')?.startsWith('M')));
+  const endpointGap=await page.$eval('#map2d-route-line',path=>{
+    const toScreen=point=>new DOMPoint(point.x,point.y).matrixTransform(path.getScreenCTM());
+    const center=id=>{const r=document.querySelector(`#map2d-pins [data-venue="${id}"]`).getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};};
+    const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+    return Math.max(gap(toScreen(path.getPointAtLength(0)),center('kc')),gap(toScreen(path.getPointAtLength(path.getTotalLength())),center('inglewood')));
+  });
+  assert.ok(endpointGap<2,`route misses pin by ${endpointGap}px`);
   assert.ok(await page.$eval('#map2d-route-line',el=>el.getAnimations().length>0));
+  await page.$eval('#map2d-route-light',el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+  assert.equal(await page.$eval('#map2d-route-light',el=>getComputedStyle(el).opacity),'0');
+  await page.click('#map2d-games');
+  assert.equal(await page.$eval('#venue-selection',el=>el.hidden),false);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'venue-selection-name');
+  await page.click('#present');
+  assert.equal(await page.$eval('#map2d-games',el=>getComputedStyle(el).display),'none');
+  await page.click('#present');
   await page.click('#map2d-pins [data-venue="sf"]');
   assert.equal(await page.$eval('#map2d-detail-name',el=>el.textContent),"Levi's Stadium");
   assert.equal(await page.$eval('#map2d-route-line',el=>el.hasAttribute('d')),false);
+  await page.$eval('#date',el=>{el.value='2026-12-03';el.dispatchEvent(new Event('change',{bubbles:true}));});
+  assert.equal(await page.$eval('#map2d-detail-name',el=>el.textContent),'SoFi Stadium');
   await page.select('#game','2026_13_KC_LA');
   await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
   await page.select('#week','8');
@@ -73,6 +90,7 @@ try{
   assert.ok(await fallback.$eval('#map2d',el=>el.getBoundingClientRect().width>300));
   assert.equal(await fallback.$eval('#map2d-pins button',el=>el.getBoundingClientRect().width),44);
   assert.ok(await fallback.evaluate(()=>document.querySelector('#map2d-detail').getBoundingClientRect().bottom<=document.querySelector('.map-tools').getBoundingClientRect().top+1));
+  assert.ok(await fallback.evaluate(()=>document.querySelector('#map-error').getBoundingClientRect().top>=document.querySelector('.map-tools').getBoundingClientRect().bottom));
   assert.ok(await fallback.evaluate(()=>document.querySelector('#arrival-card').getBoundingClientRect().bottom+4<=document.querySelector('.map-tools').getBoundingClientRect().top));
   assert.deepEqual(fallbackErrors,[]);
   console.log('PASS accessible map when the 3D engine cannot load.');

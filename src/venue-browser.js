@@ -69,7 +69,13 @@ export async function mountVenueBrowser(games,{onVenue,onGame}) {
     light.style.offsetPath=`path('${d}')`;
     light.style.offsetDistance='100%';
     light.style.visibility='visible';
-    light.animate([{offsetDistance:'0%',opacity:0},{offsetDistance:'8%',opacity:1},{offsetDistance:'100%',opacity:0}],{duration:1700,easing:'ease-in-out'});
+    light.animate([{offsetDistance:'0%',opacity:0},{offsetDistance:'8%',opacity:1},{offsetDistance:'100%',opacity:0}],{duration:1700,easing:'ease-in-out',fill:'forwards'});
+  }
+  function listGames(venue){
+    const target=$('venue-selection-games');target.replaceChildren();
+    const matches=gamesAtVenue(games,venue.id,date());
+    if(!matches.length){target.textContent=date()?'No game at this venue on the selected date.':'No games listed at this venue.';}
+    else for(const game of matches) target.append(button(`${game.date||'Date pending'} · ${teams[game.away]} at ${teams[game.home]}`,()=>onGame(game)));
   }
   function choose(venue){
     chosen=venue;
@@ -79,10 +85,7 @@ export async function mountVenueBrowser(games,{onVenue,onGame}) {
     $('venue-selection').hidden=false;
     $('venue-selection-name').textContent=venue.name;
     $('venue-selection-meta').textContent=venue.city+' · '+venue.roof;
-    const target=$('venue-selection-games');target.replaceChildren();
-    const matches=gamesAtVenue(games,venue.id,date());
-    if(!matches.length){target.textContent=date()?'No game at this venue on the selected date.':'No games listed at this venue.';}
-    else for(const game of matches) target.append(button(`${game.date||'Date pending'} · ${teams[game.away]} at ${teams[game.home]}`,()=>onGame(game)));
+    listGames(venue);
     onVenue(venue);
   }
   let currentGame=null;
@@ -96,6 +99,7 @@ export async function mountVenueBrowser(games,{onVenue,onGame}) {
     choose(displayed);
     const selection=$('venue-selection');
     selection.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+    $('venue-selection-name').focus({preventScroll:true});
   };
   function search(){
     const results=$('venue-results');results.replaceChildren();
@@ -106,5 +110,5 @@ export async function mountVenueBrowser(games,{onVenue,onGame}) {
     for(const venue of found)results.append(button(venue.name+' · '+venue.city,()=>choose(venue)));
   }
   $('venue-query').addEventListener('input',search);
-  return {refresh(){search();if(chosen)choose(chosen);},choose,showGame};
+  return {refresh(){search();if(chosen){listGames(chosen);if(!currentGame)detail(chosen);}},choose,showGame};
 }
