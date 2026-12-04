@@ -13,6 +13,8 @@ try{
   await page.goto(process.env.APP_URL||'http://127.0.0.1:4178/');
   await page.waitForSelector('#arrival-card:not([hidden])');
   await page.waitForSelector('#replay:not(:disabled)');
+  assert.match(await page.$eval('link[href*="style.css"]',e=>e.href),/style\.css\?v=[a-f0-9]{12}$/,'stylesheet must be versioned');
+  assert.equal(await page.$eval('.map-tools',e=>getComputedStyle(e).position),'relative','map controls must use the separate dock');
   const capture=process.env.CAPTURE_DIR;
   if(capture)await mkdir(capture,{recursive:true});
   for(const width of [1440,1024,900,768,512,390,320]){
