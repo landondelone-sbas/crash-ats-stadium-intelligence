@@ -23,7 +23,7 @@ for (const file of ['LICENSE.md', 'ThirdParty.json', 'ThirdParty.extra.json']) {
 // so a fresh page cannot combine new markup with an older stylesheet or entrypoint.
 const fingerprint = async file => createHash('sha256').update(await readFile(path.join(dist, file))).digest('hex').slice(0, 12);
 let html = await readFile(path.join(dist, 'index.html'), 'utf8');
-for (const [file, reference] of [['style.css', 'href'], ['src/app.js', 'src'], ['assets/stadium-intelligence-logo.webp', 'src'], ['assets/stadium-intelligence-favicon.png', 'href']]) {
+for (const [file, reference] of [['style.css', 'href'], ['src/app.js', 'src'], ['assets/stadium-intelligence-logo.webp', 'src'], ['assets/stadium-intelligence-favicon.png', 'href'], ['assets/apple-touch-icon.png', 'href']]) {
   const original = `${reference}="./${file}"`;
   if (!html.includes(original)) throw new Error(`Missing ${file} reference in index.html`);
   html = html.replace(original, `${reference}="./${file}?v=${await fingerprint(file)}"`);
@@ -31,7 +31,7 @@ for (const [file, reference] of [['style.css', 'href'], ['src/app.js', 'src'], [
 await writeFile(path.join(dist, 'index.html'), html);
 const tourPath = path.join(dist, 'sofi.html');
 let tour = await readFile(tourPath, 'utf8');
-for (const [file, reference] of [['assets/stadium-intelligence-logo.webp', 'src'], ['assets/stadium-intelligence-favicon.png', 'href']]) {
+for (const [file, reference] of [['assets/stadium-intelligence-logo.webp', 'src'], ['assets/stadium-intelligence-favicon.png', 'href'], ['assets/apple-touch-icon.png', 'href']]) {
   const original = `${reference}="./${file}"`;
   if (!tour.includes(original)) throw new Error(`Missing ${file} reference in sofi.html`);
   tour = tour.replace(original, `${reference}="./${file}?v=${await fingerprint(file)}"`);
